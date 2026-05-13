@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NCLEX Study Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f6;--sf:#fff;--sf2:#f0f0ee;--bd:#e2e2de;--bd2:#c8c8c2;
+  --tx:#1a1a18;--tx2:#585852;--tx3:#8a8a82;
+  --ac:#1a6eff;--acb:#edf3ff;--ach:#1255d4;
+  --gr:#16a34a;--grb:#f0fdf4;--grbl:#bbf7d0;
+  --rd:#dc2626;--rdb:#fef2f2;--rdbl:#fecaca;
+  --am:#d97706;--amb:#fffbeb;--ambl:#fde68a;
+  --mk:#fef08a;--mkt:#1a1a18;
+  --r:10px;--rs:6px;--tr:.17s ease;
+  --pu:#7c3aed;--pub:#f5f3ff;
+  --nav-w:52px;
+}
+[data-theme=dark]{
+  --bg:#111110;--sf:#1c1c1a;--sf2:#262624;--bd:#2e2e2b;--bd2:#3e3e3a;
+  --tx:#f0f0ec;--tx2:#9e9e96;--tx3:#66665e;
+  --ac:#4d8eff;--acb:#0c1a33;--ach:#6aa0ff;
+  --gr:#22c55e;--grb:#082010;--grbl:#166534;
+  --rd:#f87171;--rdb:#1e0808;--rdbl:#7f1d1d;
+  --am:#fbbf24;--amb:#1c1400;--ambl:#78350f;
+  --mk:#6b5800;--mkt:#fef08a;
+  --pu:#a78bfa;--pub:#1e1433;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'IBM Plex Sans',sans-serif;font-size:16px;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;transition:background .17s,color .17s}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block;animation:fi .2s ease}
+#qs,.rv-screen{display:none;flex-direction:column;min-height:100vh}
+#qs.active,.rv-screen.active{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 20px;border-radius:var(--rs);font-family:inherit;font-size:15px;font-weight:500;cursor:pointer;border:none;transition:all var(--tr);text-decoration:none;min-height:44px;white-space:nowrap}
+.bp{background:var(--ac);color:#fff}.bp:hover{background:var(--ach)}
+.bs{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}.bs:hover{border-color:var(--bd2)}
+.bg{background:transparent;color:var(--tx2);border:1px solid var(--bd)}.bg:hover{background:var(--sf2);color:var(--tx)}
+.bd-btn{background:transparent;color:var(--rd);border:1px solid var(--rdbl);font-size:13px;padding:7px 14px;min-height:38px}.bd-btn:hover{background:var(--rdb)}
+.bsm{padding:7px 13px;font-size:13px;min-height:36px}
+.bfw{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+
+/* ICON BTN */
+.ib{width:40px;height:40px;border-radius:var(--rs);border:none;background:transparent;color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--tr);position:relative;flex-shrink:0}
+.ib:hover{background:var(--sf2);color:var(--tx)}
+.ib.ion{background:var(--acb);color:var(--ac)}
+.ib.ifl{color:var(--am)}
+.ib svg{width:20px;height:20px;flex-shrink:0}
+.tip{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);font-size:11px;white-space:nowrap;padding:4px 8px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:500;font-family:'IBM Plex Sans',sans-serif}
+.ib:hover .tip{transition-delay:.55s;opacity:1}
+.ib:not(:hover) .tip{transition-delay:0s;opacity:0}
+
+/* TOPBAR */
+.tb{position:sticky;top:0;z-index:100;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 12px;height:52px;gap:4px}
+.logo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--tx);letter-spacing:.02em;cursor:pointer;text-decoration:none;white-space:nowrap;flex-shrink:0;background:none;border:none;padding:0;-webkit-tap-highlight-color:transparent}
+.logo span{color:var(--ac)}
+.sp{flex:1}
+.tc{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;padding:4px 10px;border-radius:20px;background:var(--sf2);color:var(--tx);transition:all .3s;display:flex;align-items:center;gap:5px;margin-right:4px;white-space:nowrap}
+.tc.tw{background:var(--amb);color:var(--am)}
+.tc.td{background:var(--rdb);color:var(--rd);animation:pulse 1s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* MISC */
+.spin{display:inline-block;width:20px;height:20px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite}
+.spinlg{width:36px;height:36px;border-width:3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ldst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px;color:var(--tx2);font-size:15px}
+.erst{text-align:center;padding:40px 20px}
+.erst h3{color:var(--rd);margin-bottom:8px;font-size:17px}
+.erst p{color:var(--tx2);font-size:14px;line-height:1.5;margin-bottom:18px}
+
+/* HOME */
+#hm{display:none;flex-direction:column;min-height:100vh}
+#hm.active{display:flex}
+.hmb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:28px;max-width:440px;margin:0 auto;width:100%}
+.hml h1{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:500;letter-spacing:.04em;text-align:center}
+.hml h1 span{color:var(--ac)}
+.hml p{color:var(--tx2);font-size:14px;margin-top:6px;text-align:center}
+.hma{display:flex;flex-direction:column;gap:10px;width:100%}
+.slbl{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:8px}
+.si{display:flex;align-items:center;padding:10px 12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);margin-bottom:5px;font-size:13px;cursor:pointer;transition:all var(--tr)}
+.si:hover{border-color:var(--ac)}
+.sim{color:var(--tx2);flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sisc{font-family:'IBM Plex Mono',monospace;font-weight:500;flex-shrink:0;margin-left:10px}
+.cg{color:var(--gr)}.co{color:var(--am)}.cb{color:var(--rd)}
+.trw{width:100%;height:56px}
+.trw svg{width:100%;height:100%}
+
+/* SETUP */
+#su{padding-bottom:82px}
+.sui{max-width:560px;margin:0 auto;padding:24px 20px}
+.sui h2{font-size:18px;font-weight:600;margin-bottom:3px}
+.sui>p{color:var(--tx2);font-size:14px;margin-bottom:24px}
+.suf{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);padding:12px 20px;z-index:50}
+.sufin{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.fg{margin-bottom:20px}
+.fl{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:7px;font-family:'IBM Plex Mono',monospace}
+.fl em{font-weight:400;text-transform:none;letter-spacing:0;font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-style:normal;color:var(--tx3)}
+.chg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 13px;border-radius:20px;border:1.5px solid var(--bd);background:var(--sf);font-size:13px;cursor:pointer;transition:all var(--tr);min-height:36px;display:flex;align-items:center;font-family:inherit;color:var(--tx2);user-select:none}
+.chip:hover{border-color:var(--ac);color:var(--ac)}
+.chip.sel{border-color:var(--ac);background:var(--acb);color:var(--ac);font-weight:500}
+.fi{width:100%;padding:10px 12px;border:1.5px solid var(--bd);border-radius:var(--rs);background:var(--sf);color:var(--tx);font-family:inherit;font-size:14px;transition:border var(--tr);min-height:44px}
+.fi:focus{outline:none;border-color:var(--ac)}
+.fi::placeholder{color:var(--tx3)}
+textarea.fi{resize:vertical;min-height:76px;line-height:1.5}
+.fh{font-size:12px;color:var(--tx3);margin-top:5px;line-height:1.4}
+.mcr{display:flex;gap:10px}
+.mc{flex:1;padding:14px 16px;border:1.5px solid var(--bd);border-radius:var(--r);cursor:pointer;transition:all var(--tr);background:var(--sf);text-align:left}
+.mc:hover{border-color:var(--ac)}
+.mc.sel{border-color:var(--ac);background:var(--acb)}
+.mc h4{font-size:14px;font-weight:600;margin-bottom:3px}
+.mc p{font-size:12px;color:var(--tx2);line-height:1.4}
+.mc.sel h4{color:var(--ac)}
+.inr{display:flex;gap:10px}
+.inf{flex:1}
+.inl{font-size:11px;color:var(--tx3);margin-bottom:4px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+
+/* QUESTION */
+.qb{flex:1;overflow-y:auto;padding:18px 16px 88px}
+.qmeta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.qnum{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--tx3)}
+.qtag{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500;background:var(--sf2);color:var(--tx3);display:none}
+.qtag.vis{display:inline-block}
+.case-badge{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;background:var(--amb);color:var(--am)}
+.qpb{height:3px;background:var(--sf2);border-radius:2px;margin-bottom:16px;overflow:hidden}
+.qpbf{height:100%;background:var(--ac);border-radius:2px;transition:width .4s ease}
+.qst{font-size:16px;line-height:1.7;color:var(--tx);margin-bottom:18px;-webkit-user-select:text;user-select:text}
+.qst mark.hl{background:var(--mk);color:var(--mkt);border-radius:2px;cursor:pointer;padding:0 1px}
+.sata-hint{font-size:13px;color:var(--tx3);margin-bottom:10px;font-style:italic}
+
+/* EHR */
+.ehrb{margin-bottom:18px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.ehrtabs{display:flex;border-bottom:1px solid var(--bd);background:var(--sf2);overflow-x:auto}
+.ehrtab{padding:9px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;color:var(--tx2);transition:all var(--tr);min-height:38px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.ehrtab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.ehrct{padding:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;color:var(--tx2);max-height:200px;overflow-y:auto}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.opw{display:flex;align-items:stretch;border-radius:var(--rs);overflow:hidden}
+.opi{flex:1;display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1.5px solid var(--bd);border-right:none;cursor:pointer;transition:all var(--tr);background:var(--sf);min-height:46px;user-select:none;border-radius:var(--rs) 0 0 var(--rs)}
+.opi:hover:not(.dis):not(.elim){border-color:var(--ac);background:var(--acb)}
+.opi.pick{border-color:var(--ac);background:var(--acb)}
+.opi.cor{border-color:var(--gr);background:var(--grb);border-left-width:4px}
+.opi.inc{border-color:var(--rd);background:var(--rdb);border-left-width:4px}
+.opi.coru{border-color:var(--gr);background:var(--grb);border-left-width:4px;opacity:.72}
+.opi.dis{cursor:default}
+.opi.elim{opacity:.28;cursor:default}
+.opi.elim .optext{text-decoration:line-through}
+.opltr{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;min-width:20px;padding-top:1px;color:var(--tx3)}
+.opi.pick .opltr{color:var(--ac)}.opi.cor .opltr{color:var(--gr)}.opi.inc .opltr{color:var(--rd)}.opi.coru .opltr{color:var(--gr)}
+.optext{font-size:15px;line-height:1.5;flex:1}
+.elimb{width:34px;min-width:34px;display:flex;align-items:center;justify-content:center;background:var(--sf);border:1.5px solid var(--bd);border-left:1px solid var(--bd);cursor:pointer;color:var(--tx3);transition:all var(--tr);padding:0;border-radius:0 var(--rs) var(--rs) 0}
+.elimb:hover{background:var(--sf2);color:var(--tx)}
+.elimb.on{color:var(--rd);background:var(--rdb);border-color:var(--rdbl)}
+.elimb svg{width:15px;height:15px;flex-shrink:0}
+
+/* MATRIX */
+.mxw{overflow-x:auto;margin-bottom:18px}
+.mxt{width:100%;border-collapse:collapse;font-size:14px;min-width:380px}
+.mxt th{padding:9px 12px;text-align:center;border:1px solid var(--bd);font-weight:600;background:var(--sf2);font-size:12px}
+.mxt th:first-child{text-align:left}
+.mxt td{padding:9px 12px;border:1px solid var(--bd);text-align:center;vertical-align:middle}
+.mxt td:first-child{text-align:left;font-size:14px}
+.mxt tr:nth-child(even) td{background:var(--sf2)}
+.mxcb{width:18px;height:18px;cursor:pointer;accent-color:var(--ac)}
+.mxt tr.rok td{background:var(--grb)!important}
+.mxt tr.rno td{background:var(--rdb)!important}
+
+/* BOWTIE */
+.btw{margin-bottom:20px}
+.bthint{font-size:13px;color:var(--tx3);font-style:italic;margin-bottom:14px}
+.btlay{display:grid;grid-template-columns:1fr 72px 1fr;align-items:start;gap:8px;min-width:0}
+.btcol{display:flex;flex-direction:column}
+.btcollbl{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3);margin-bottom:8px;text-align:center}
+.btctr{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:26px;gap:6px}
+.btdiam{width:48px;height:48px;background:var(--sf2);border:1.5px solid var(--bd);transform:rotate(45deg);border-radius:4px;flex-shrink:0}
+.btdlbl{font-size:9px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);text-align:center;line-height:1.3}
+.btopts{display:flex;flex-direction:column;gap:6px}
+.bto{padding:9px 11px;border:1.5px solid var(--bd);border-radius:var(--rs);cursor:pointer;font-size:13px;line-height:1.4;transition:all var(--tr);background:var(--sf);user-select:none}
+.bto:hover:not(.dis){border-color:var(--ac);background:var(--acb)}
+.bto.sel{border-color:var(--ac);background:var(--acb)}
+.bto.cor{border-color:var(--gr);background:var(--grb);border-left-width:3px}
+.bto.inc{border-color:var(--rd);background:var(--rdb);border-left-width:3px}
+.bto.coru{border-color:var(--gr);background:var(--grb);border-left-width:3px;opacity:.7}
+.bto.dis{cursor:default}
+.btcondrow{margin-top:14px}
+.btcondchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+@media(max-width:580px){.btlay{grid-template-columns:1fr;}.btctr{display:none}}
+
+/* CLOZE */
+.clst{font-size:16px;line-height:2.4;color:var(--tx);margin-bottom:18px}
+.clsel{font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:3px 8px;border:1.5px solid var(--ac);border-radius:4px;background:var(--acb);color:var(--tx);cursor:pointer;min-height:30px;-webkit-appearance:none;appearance:none;transition:all var(--tr)}
+.clsel:focus{outline:none;box-shadow:0 0 0 3px rgba(26,110,255,.12)}
+.clsel.cor{border-color:var(--gr);background:var(--grb)}
+.clsel.inc{border-color:var(--rd);background:var(--rdb)}
+.clsel:disabled{cursor:default}
+
+/* CASE STUDY */
+.case-info{padding:10px 14px;background:var(--amb);border:1px solid var(--ambl);border-radius:var(--rs);margin-bottom:14px;font-size:13px;color:var(--am)}
+.cpnav{display:flex;gap:6px;margin-bottom:16px}
+.cpd{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--bd);background:var(--sf2);font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--tx3);flex-shrink:0}
+.cpd.cur{border-color:var(--ac);background:var(--acb);color:var(--ac)}
+.cpd.done{border-color:var(--gr);background:var(--grb);color:var(--gr)}
+
+/* ACTION BAR */
+.abar{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);padding:10px 16px;z-index:90;display:flex;align-items:center;gap:10px}
+.abar-r{display:flex;gap:8px;margin-left:auto}
+
+/* RATIONALE */
+.rat{margin-top:18px;padding:16px;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r);font-size:14px;line-height:1.7;animation:fi .18s ease}
+.rathdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rattl{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3)}
+.sb{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.sb-ok{background:var(--grb);color:var(--gr)}
+.sb-pt{background:var(--amb);color:var(--am)}
+.sb-no{background:var(--rdb);color:var(--rd)}
+.ratov{color:var(--tx);margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.6}
+.ro{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:var(--rs);border-left:3px solid transparent;margin-bottom:6px}
+.ro.rc{background:var(--grb);border-left-color:var(--gr)}
+.ro.ri{background:var(--rdb);border-left-color:var(--rd)}
+.ro.rn{background:var(--sf);border-left-color:var(--bd)}
+.rol{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;min-width:20px;padding-top:1px}
+.rc .rol{color:var(--gr)}.ri .rol{color:var(--rd)}
+.rot{color:var(--tx2);flex:1;font-size:13px;line-height:1.5}
+.qrat{display:flex;align-items:center;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.qratlbl{font-size:12px;color:var(--tx3)}
+.qstar{font-size:18px;cursor:pointer;background:none;border:none;padding:2px;min-height:28px;min-width:28px;display:flex;align-items:center;justify-content:center;transition:transform .12s;color:var(--tx3)}
+.qstar:hover{transform:scale(1.25)}
+.qstar.on{color:var(--am)}
+
+/* SUMMARY */
+#sm{padding-bottom:40px}
+.smb{max-width:660px;margin:0 auto;padding:24px 20px}
+.smhero{text-align:center;padding:28px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:22px}
+.scbig{font-family:'IBM Plex Mono',monospace;font-size:58px;font-weight:500;line-height:1}
+.sclbl{color:var(--tx2);font-size:14px;margin-top:6px}
+.scsub{font-size:12px;color:var(--tx3);margin-top:3px}
+.smsec{margin-bottom:22px}
+.smstl{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--tx3);margin-bottom:10px}
+.brw{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.brw:last-child{border-bottom:none}
+.brwn{flex:1;color:var(--tx)}
+.brwsub{font-size:12px;color:var(--tx3);margin-left:4px}
+.brwbw{width:80px;height:5px;background:var(--sf2);border-radius:3px;overflow:hidden;flex-shrink:0}
+.brwbf{height:100%;border-radius:3px}
+.brwp{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;min-width:36px;text-align:right}
+.collhdr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 0;border-bottom:1px solid var(--bd)}
+.collhdr svg{width:15px;height:15px;color:var(--tx3);transition:transform .2s;flex-shrink:0}
+.collhdr.open svg{transform:rotate(180deg)}
+.collbody{display:none;padding-top:12px}
+.collbody.open{display:block}
+.scgrid{display:flex;flex-direction:column;gap:5px}
+.scrow{display:flex;gap:8px;font-size:13px;padding:7px 10px;background:var(--sf2);border-radius:var(--rs)}
+.sctp{font-weight:500;min-width:110px;flex-shrink:0}
+.scds{color:var(--tx2)}
+.smacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.smacts .btn{flex:1;min-width:130px}
+.flaggeditem{padding:9px 13px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:9px;transition:all var(--tr);margin-bottom:6px}
+.flaggeditem:hover{border-color:var(--ac)}
+
+/* REVIEW */
+.rv-screen{display:none;flex-direction:column;min-height:100vh}
+.rv-screen.active{display:flex}
+.rvnav{display:flex;flex-wrap:wrap;gap:5px;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--sf);position:sticky;top:52px;z-index:80}
+.rvd{width:30px;height:30px;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--sf2);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--tr);color:var(--tx2);flex-shrink:0;position:relative;border-style:solid}
+.rvd:hover{border-color:var(--ac);color:var(--ac)}
+.rvd.cur{border-color:var(--ac);background:var(--acb);color:var(--ac)}
+.rvd.dok{border-color:var(--gr);background:var(--grb);color:var(--gr)}
+.rvd.dpt{border-color:var(--am);background:var(--amb);color:var(--am)}
+.rvd.dno{border-color:var(--rd);background:var(--rdb);color:var(--rd)}
+.rvd.dfl::after{content:'';position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--am);border:1.5px solid var(--sf)}
+.rvbody{flex:1;overflow-y:auto;padding:20px 20px 90px}
+.rvhdr{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.rvabar{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:90}
+
+/* CALCULATOR */
+.calc{position:fixed;z-index:200;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.13);width:220px;display:none;overflow:hidden;bottom:80px;right:16px}
+.calc.vis{display:block}
+.calchdr{background:var(--sf2);padding:8px 11px;cursor:grab;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);user-select:none}
+.calchdr:active{cursor:grabbing}
+.calctl{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx3)}
+.calcx{background:none;border:none;font-size:16px;cursor:pointer;color:var(--tx2);padding:2px 5px;border-radius:3px;line-height:1}
+.calcx:hover{background:var(--bd)}
+.calcdisp{padding:10px 12px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;color:var(--tx);min-height:48px;word-break:break-all;line-height:1.3}
+.calcprev{font-size:12px;color:var(--tx3);text-align:right;padding:0 12px 6px;font-family:'IBM Plex Mono',monospace;min-height:17px}
+.calckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd)}
+.ck{background:var(--sf);padding:13px 0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;color:var(--tx);transition:background var(--tr);border:none;min-height:44px;display:flex;align-items:center;justify-content:center}
+.ck:hover{background:var(--sf2)}.ck:active{background:var(--bd)}
+.ck.op{color:var(--ac)}.ck.eq{background:var(--ac);color:#fff}.ck.eq:hover{background:var(--ach)}.ck.cl{color:var(--rd)}
+
+/* MODAL + TOAST */
+.mo{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .18s}
+.mo.vis{opacity:1;pointer-events:all}
+.mob{background:var(--sf);border-radius:var(--r);padding:26px;max-width:360px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.13);transform:translateY(14px);transition:transform .18s}
+.mo.vis .mob{transform:none}
+.mob h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.mob p{color:var(--tx2);font-size:14px;margin-bottom:22px;line-height:1.5}
+.moacts{display:flex;gap:9px}
+.moacts .btn{flex:1}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:13px;z-index:400;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap}
+.toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:520px){
+  .mcr{flex-direction:column}
+  .scbig{font-size:46px}
+  .smacts{flex-direction:column}
+  .smacts .btn{min-width:unset}
+  .inr{flex-direction:column}
+}
+
+/* QUESTION ANALYSIS */
+.qa-block{margin-top:14px;padding:14px;background:var(--pub);border:1px solid var(--pu);border-opacity:.3;border-radius:var(--rs);animation:fi .18s ease}
+.qa-ttl{font-size:11px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--pu);margin-bottom:10px}
+.qa-row{display:flex;gap:10px;margin-bottom:6px;font-size:13px;line-height:1.5}
+.qa-row:last-child{margin-bottom:0}
+.qa-k{font-weight:600;color:var(--pu);min-width:78px;flex-shrink:0;font-size:12px;padding-top:1px}
+.qa-v{color:var(--tx2);flex:1}
+/* SIDE NAV */
+.q-shell{flex:1;display:flex;overflow:hidden}
+.q-sidenav{width:52px;flex-shrink:0;border-right:1px solid var(--bd);background:var(--sf);overflow-y:auto;padding:6px 4px;display:none;position:sticky;top:52px;align-self:flex-start;height:calc(100vh - 52px - 58px)}
+@media(min-width:900px){.q-sidenav{display:block}}
+.sn-inner{display:flex;flex-direction:column;gap:3px}
+.snd{display:flex;align-items:center;justify-content:center;width:100%;padding:3px 0;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.snd.xlock{cursor:default;pointer-events:none}
+.sn-dot{width:30px;height:30px;min-width:30px;border-radius:6px;border:1.5px solid var(--bd);background:var(--sf2);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;color:var(--tx3);position:relative;flex-shrink:0;transition:all var(--tr)}
+.snd:hover:not(.xlock) .sn-dot{border-color:var(--ac);color:var(--ac)}
+.snd.cur .sn-dot{border-color:var(--ac);background:var(--acb);color:var(--ac)}
+.sn-dot.dok{border-color:var(--gr);background:var(--grb);color:var(--gr)}
+.sn-dot.dpt{border-color:var(--am);background:var(--amb);color:var(--am)}
+.sn-dot.dno{border-color:var(--rd);background:var(--rdb);color:var(--rd)}
+.sn-dot.dfl::after{content:'';position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--am);border:1.5px solid var(--sf)}
+.sn-lbl{display:none}
+/* Mobile top nav for question screen */
+.q-topnav{padding:0;border-bottom:none;background:var(--sf);display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;scrollbar-width:none;min-height:0;transition:padding .1s}
+.q-topnav:not(:empty){padding:7px 12px;border-bottom:1px solid var(--bd)}
+.q-topnav::-webkit-scrollbar{display:none}
+@media(min-width:900px){.q-topnav{display:none}}
+.tnd{width:28px;height:28px;min-width:28px;border-radius:5px;border:1.5px solid var(--bd);background:var(--sf2);font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--tx3);transition:all var(--tr);position:relative;-webkit-tap-highlight-color:transparent}
+.tnd:hover{border-color:var(--ac);color:var(--ac)}
+.tnd.cur{border-color:var(--ac);background:var(--acb);color:var(--ac)}
+.tnd.dok{border-color:var(--gr);background:var(--grb);color:var(--gr)}
+.tnd.dpt{border-color:var(--am);background:var(--amb);color:var(--am)}
+.tnd.dno{border-color:var(--rd);background:var(--rdb);color:var(--rd)}
+.tnd.dfl::after{content:'';position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--am);border:1.5px solid var(--sf)}
+.tnd.xlock{cursor:default;pointer-events:none}
+/* rv sidenav reuse snd/sn-dot/sn-lbl classes */
+.rv-sidenav{width:52px;flex-shrink:0;border-right:1px solid var(--bd);background:var(--sf);overflow-y:auto;padding:6px 4px;display:none;position:sticky;top:52px;align-self:flex-start;height:calc(100vh - 52px - 58px)}
+@media(min-width:900px){.rv-sidenav{display:block}}
+.rv-topnav{padding:0;border-bottom:none;background:var(--sf);display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;scrollbar-width:none;min-height:0}
+.rv-topnav:not(:empty){padding:7px 12px;border-bottom:1px solid var(--bd)}
+.rv-topnav::-webkit-scrollbar{display:none}
+@media(min-width:900px){.rv-topnav{display:none}}
+@media(min-width:900px){.abar{left:var(--nav-w)}.rv-abar{left:var(--nav-w)}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="hm" class="screen">
+  <div class="tb">
+    <button class="logo" id="hm-logo"><span>NCLEX</span> Study Buddy</button>
+    <div class="sp"></div>
+    <button class="ib" id="hm-apikey-btn" title="API Key">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+    </button>
+    <button class="ib" id="hm-theme">
+      <svg id="hm-mn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="hm-sn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.79"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="tip">Toggle theme</span>
+    </button>
+  </div>
+  <div class="hmb">
+    <div class="hml">
+      <h1><span>NCLEX</span> Study Buddy</h1>
+      <p>AI-generated NCLEX-style questions for nursing students.</p>
+    </div>
+    <div class="hma">
+      <button class="btn bp bfw" style="font-size:16px;padding:13px" id="hm-new">Start New Session</button>
+      <button class="btn bs bfw" id="hm-cont" style="display:none">Continue Last Session</button>
+    </div>
+    <div id="hm-hist" style="display:none;width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+        <span class="slbl" style="margin-bottom:0">Recent Sessions</span>
+        <button class="btn bg bsm" id="hm-clear-btn" style="font-size:11px;padding:4px 10px;min-height:30px;color:var(--tx3)">Clear History</button>
+      </div>
+      <div id="hm-hist-list"></div>
+      <div id="hm-trend" style="display:none;margin-top:12px">
+        <div class="slbl" style="margin-bottom:6px">Score Trend</div>
+        <div class="trw"><svg id="tr-svg" viewBox="0 0 300 56" preserveAspectRatio="none"></svg></div>
+      </div>
+    </div>
+    <div id="hm-perf" style="display:none;width:100%">
+      <div class="slbl">Performance by Course</div>
+      <div id="hm-perf-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="su" class="screen">
+  <div class="tb">
+    <button class="logo" id="su-logo"><span>NCLEX</span> Study Buddy</button>
+    <span style="color:var(--bd);margin:0 2px;font-size:18px;font-weight:200;flex-shrink:0">|</span>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--tx3);flex-shrink:0">Configure Session</span>
+    <div style="width:6px"></div>
+    <button class="ib" id="su-theme">
+      <svg id="su-mn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="su-sn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.79"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="tip">Theme</span>
+    </button>
+  </div>
+  <div class="sui">
+    <div class="fg">
+      <label class="fl">Mode</label>
+      <div class="mcr">
+        <div class="mc" data-mode="tutor"><h4>Tutor Mode</h4><p>Rationale shown after each question. Best for studying.</p></div>
+        <div class="mc" data-mode="exam"><h4>Exam Mode</h4><p>No rationale during session. Timed per question.</p></div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Course Focus</label>
+      <div class="chg" id="course-cg">
+        <div class="chip" data-val="Fundamentals">Fundamentals</div>
+        <div class="chip" data-val="Med-Surg">Med-Surg</div>
+        <div class="chip" data-val="Chronic Alterations">Chronic Alterations</div>
+        <div class="chip" data-val="Critical Care">Critical Care</div>
+        <div class="chip" data-val="Mental Health">Mental Health</div>
+        <div class="chip" data-val="Gerontology">Gerontology</div>
+        <div class="chip" data-val="OB">OB</div>
+        <div class="chip" data-val="Peds">Peds</div>
+        <div class="chip" data-val="Pharmacology">Pharmacology</div>
+        <div class="chip" data-val="Other">Other</div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Specific Topics <em>(optional)</em></label>
+      <textarea id="topics-in" class="fi" placeholder="e.g. COPD, heart failure, ABGs, ventilator management&#10;&#10;Paste a study outline or exam blueprint if you want."></textarea>
+      <div class="fh">Comma or line-separated. Leave blank for general course content. Questions are also auto-tagged by specific clinical concept.</div>
+    </div>
+    <div class="fg">
+      <label class="fl">Question Types <em>(select all that apply)</em></label>
+      <div class="chg" id="qt-cg">
+        <div class="chip sel" data-val="mcq">Multiple Choice</div>
+        <div class="chip sel" data-val="sata">SATA</div>
+        <div class="chip sel" data-val="matrix_mr">Matrix</div>
+        <div class="chip sel" data-val="bowtie">Bow-tie</div>
+        <div class="chip sel" data-val="cloze">Fill-in-the-Blank</div>
+        <div class="chip sel" data-val="case_study">Case Study</div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Clinical Focus Area <em>(select all that apply)</em></label>
+      <div class="chg" id="ang-cg">
+        <div class="chip sel" data-val="Safety">Safety</div>
+        <div class="chip sel" data-val="Priority/Delegation">Priority &amp; Delegation</div>
+        <div class="chip sel" data-val="Pharmacology">Pharmacology</div>
+        <div class="chip sel" data-val="Skill/Procedure">Skill / Procedure</div>
+        <div class="chip sel" data-val="Patient Education">Patient Education</div>
+        <div class="chip sel" data-val="Assessment/Data">Assessment &amp; Data</div>
+        <div class="chip" id="ang-custom-chip">+ Custom</div>
+      </div>
+      <input type="text" id="ang-custom-in" class="fi" style="display:none;margin-top:8px" placeholder="e.g. SBAR communication, therapeutic communication..." />
+    </div>
+    <div class="inr">
+      <div class="inf">
+        <div class="inl">Questions</div>
+        <input type="number" id="sz-in" class="fi" min="1" max="200" value="10" />
+      </div>
+      <div class="inf" id="time-field" style="display:none">
+        <div class="inl">Minutes / Question</div>
+        <input type="number" id="tm-in" class="fi" min="0.5" max="5" step="0.5" value="1.5" />
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:24px;padding-bottom:32px">
+      <button class="btn bg" id="su-home-btn" style="min-width:90px">Go Home</button>
+      <button class="btn bp" id="su-start" style="flex:1">Start Session</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- QUESTION SCREEN -->
+<div id="qs" class="screen">
+  <div class="tb" id="q-tb">
+    <button class="logo" id="q-logo"><span>NCLEX</span> Study Buddy</button>
+    <span style="color:var(--bd);margin:0 4px;font-size:18px;font-weight:200;flex-shrink:0;line-height:1">|</span>
+    <span id="q-tb-num" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--tx3);flex-shrink:0"></span>
+    <div class="sp"></div>
+    <span id="q-tc" class="tc" style="display:none">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 3"/></svg>
+      <span id="q-td">1:30</span>
+    </span>
+    <div class="sp"></div>
+    <button class="ib" id="btn-hl">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+      <span class="tip">Highlight</span>
+    </button>
+    <button class="ib" id="btn-calc">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><rect x="7" y="5" width="10" height="3.5" rx="1" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="13" r="1" fill="currentColor"/><circle cx="12" cy="13" r="1" fill="currentColor"/><circle cx="16" cy="13" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/><circle cx="12" cy="17" r="1" fill="currentColor"/><rect x="14.5" y="15.5" width="3" height="3" rx=".8" fill="currentColor"/></svg>
+      <span class="tip">Calculator</span>
+    </button>
+    <button class="ib" id="btn-fl">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      <span class="tip">Flag question</span>
+    </button>
+    <button class="ib" id="btn-tq">
+      <svg id="q-mn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="q-sn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.79"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="tip">Theme</span>
+    </button>
+  </div>
+  <div class="q-topnav" id="q-topnav"></div>
+  <div class="q-shell">
+    <nav class="q-sidenav"><div class="sn-inner" id="q-sn-inner"></div></nav>
+    <div class="qb" id="q-body"><div class="ldst"><div class="spin spinlg"></div><span>Generating question…</span></div></div>
+  </div>
+  <div class="abar">
+    <button class="btn bd-btn" id="btn-end">End Session</button>
+    <div class="abar-r">
+      <button class="btn bp" id="nxt-btn" disabled>Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="sm" class="screen">
+  <div class="tb">
+    <button class="logo" id="sm-logo"><span>NCLEX</span> Study Buddy</button>
+    <div class="sp"></div>
+    <button class="ib" id="sm-theme">
+      <svg id="sm-mn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="sm-sn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.79"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="tip">Theme</span>
+    </button>
+  </div>
+  <div class="smb" id="sm-body"></div>
+</div>
+
+<!-- REVIEW -->
+<div id="rv" class="rv-screen">
+  <div class="tb">
+    <button class="logo" id="rv-logo"><span>NCLEX</span> Study Buddy</button>
+    <span style="color:var(--bd);margin:0 4px;font-size:18px;font-weight:200;flex-shrink:0;line-height:1">|</span>
+    <span class="tb-title" id="rv-tb-title">Review</span>
+    <div class="sp"></div>
+    <button class="ib" id="rv-theme">
+      <svg id="rv-mn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="rv-sn" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.79"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+  <div class="rv-topnav" id="rv-topnav"></div>
+  <div class="rv-shell" style="flex:1;display:flex;overflow:hidden">
+    <nav class="rv-sidenav"><div class="sn-inner" id="rv-sn-inner"></div></nav>
+    <div class="rvbody" id="rv-body" style="flex:1;padding:20px 20px 90px;overflow-y:auto;max-width:720px"></div>
+  </div>
+  <div class="rvabar">
+    <button class="btn bg bsm" id="rv-sum-btn">Summary</button>
+    <button class="btn bg bsm" id="rv-prev" disabled>Prev</button>
+    <div style="flex:1"></div>
+    <button class="btn bg bsm" id="rv-next">Next</button>
+  </div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="calc" id="calc-panel">
+  <div class="calchdr" id="calc-hdr">
+    <span class="calctl">Calculator</span>
+    <button class="calcx" id="calc-x">&times;</button>
+  </div>
+  <div class="calcdisp" id="calc-disp">0</div>
+  <div class="calcprev" id="calc-prev"></div>
+  <div class="calckeys">
+    <button class="ck cl" data-k="C">C</button>
+    <button class="ck op" data-k="+/-">+/-</button>
+    <button class="ck op" data-k="%">%</button>
+    <button class="ck op" data-k="/">&#247;</button>
+    <button class="ck" data-k="7">7</button><button class="ck" data-k="8">8</button><button class="ck" data-k="9">9</button>
+    <button class="ck op" data-k="*">&times;</button>
+    <button class="ck" data-k="4">4</button><button class="ck" data-k="5">5</button><button class="ck" data-k="6">6</button>
+    <button class="ck op" data-k="-">-</button>
+    <button class="ck" data-k="1">1</button><button class="ck" data-k="2">2</button><button class="ck" data-k="3">3</button>
+    <button class="ck op" data-k="+">+</button>
+    <button class="ck" data-k="0" style="grid-column:span 2">0</button>
+    <button class="ck" data-k=".">.</button>
+    <button class="ck eq" data-k="=">=</button>
+  </div>
+</div>
+
+<div class="mo" id="modal">
+  <div class="mob">
+    <h3 id="mo-t"></h3><p id="mo-p"></p>
+    <div class="moacts">
+      <button class="btn bs" id="mo-cancel">Cancel</button>
+      <button class="btn bp" id="mo-ok">OK</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast-el"></div>
+
+<!-- API KEY MODAL -->
+<div class="mo" id="apikey-modal" style="z-index:600">
+  <div class="mob" style="max-width:420px">
+    <h3 style="margin-bottom:6px">Enter Your API Key</h3>
+    <p style="margin-bottom:14px">Your Anthropic API key is stored only in this browser and sent directly to Anthropic. It never passes through any server.<br><br>Get a key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--ac)">console.anthropic.com</a>.</p>
+    <input type="password" id="apikey-input" class="fi" placeholder="sk-ant-..." autocomplete="off" style="margin-bottom:10px;font-family:'IBM Plex Mono',monospace;font-size:13px" />
+    <div id="apikey-err" style="font-size:12px;color:var(--rd);margin-bottom:10px;display:none">Invalid key format. Keys start with sk-ant-</div>
+    <div style="display:flex;gap:9px">
+      <button class="btn bp" id="apikey-save" style="flex:1">Save &amp; Continue</button>
+      <button class="btn bg bsm" id="apikey-clear" style="display:none">Clear Key</button>
+    </div>
+    <p style="font-size:11px;color:var(--tx3);margin-top:10px;line-height:1.5">Key is stored in localStorage on this device only. To use on another device, enter it again there.</p>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════ API KEY MANAGEMENT
+var _apiKey = null;
+
+function getApiKey(){
+  if(_apiKey) return _apiKey;
+  try{ _apiKey = localStorage.getItem('_nclex_apikey'); }catch(e){}
+  return _apiKey;
+}
+
+function saveApiKey(key){
+  _apiKey = key;
+  try{ localStorage.setItem('_nclex_apikey', key); }catch(e){}
+}
+
+function clearApiKey(){
+  _apiKey = null;
+  try{ localStorage.removeItem('_nclex_apikey'); }catch(e){}
+}
+
+function showApiKeyModal(onSuccess){
+  var modal = document.getElementById('apikey-modal');
+  var input = document.getElementById('apikey-input');
+  var err = document.getElementById('apikey-err');
+  var clearBtn = document.getElementById('apikey-clear');
+  var existing = getApiKey();
+  if(existing){ input.value = existing; clearBtn.style.display='inline-flex'; }
+  err.style.display='none';
+  modal.classList.add('vis');
+  input.focus();
+  document.getElementById('apikey-save').onclick = function(){
+    var val = input.value.trim();
+    if(!val.startsWith('sk-ant-') && !val.startsWith('sk-')){
+      err.style.display='block'; return;
+    }
+    saveApiKey(val);
+    modal.classList.remove('vis');
+    if(onSuccess) onSuccess();
+  };
+  document.getElementById('apikey-clear').onclick = function(){
+    clearApiKey(); input.value=''; clearBtn.style.display='none'; err.style.display='none';
+  };
+  input.onkeydown = function(e){ if(e.key==='Enter') document.getElementById('apikey-save').click(); };
+}
+
+function requireApiKey(cb){
+  if(getApiKey()){ cb(); return; }
+  showApiKeyModal(cb);
+}
+
+
+// ════════════════════════════════════════ CONSTAN
+// ════════════════════════════════════════ CONSTANTS
+var TLBL={mcq:'Multiple Choice',sata:'SATA',matrix_mr:'Matrix',bowtie:'Bow-tie',cloze:'Fill-in-Blank',case_study:'Case Study'};
+
+// ════════════════════════════════════════ STATE
+var g={
+  theme:'light', hlMode:false,
+  sess:null, curQ:null, qIdx:0, ans:null, ansLocked:false,
+  tSec:0, tInt:null, qStartTime:0,
+  pf:null, pfFlight:false,
+  cpi:0, cans:[]
+};
+var scfg={
+  course:'', topics:'',
+  qt:['mcq','sata','matrix_mr','bowtie','cloze','case_study'],
+  ang:['Safety','Priority/Delegation','Pharmacology','Skill/Procedure','Patient Education','Assessment/Data'],
+  customAng:'', sz:10, mode:'tutor', tsec:90
+};
+
+// ════════════════════════════════════════ STORAGE
+// Encode keys: spaces and special chars → underscore
+function ek(k){ return String(k).replace(/[\s\/\\'":?&=+]/g,'_'); }
+async function sg(k){
+  try{ return localStorage.getItem(ek(k)); }catch(e){ return null; }
+}
+function ss(k,v){
+  try{ localStorage.setItem(ek(k), typeof v==='string'?v:JSON.stringify(v)); }catch(e){}
+}
+async function sl(p){
+  try{
+    var pre=ek(p), keys=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&k.indexOf(pre)===0) keys.push(k);
+    }
+    return keys;
+  }catch(e){ return []; }
+}
+async function sj(k){ var r=await sg(k); if(!r) return null; try{ return JSON.parse(r); }catch(e){ return null; } }
+async function sdel(k){ try{ localStorage.removeItem(ek(k)); }catch(e){} }
+
+// ════════════════════════════════════════ SCREEN
+function show(id){
+  ['hm','su','qs','sm','rv'].forEach(function(s){ document.getElementById(s).classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════════════════ THEME
+function applyTheme(dark, save){
+  if(save===undefined) save=true;
+  g.theme=dark?'dark':'light';
+  document.documentElement.setAttribute('data-theme',g.theme);
+  var pairs=[['hm-mn','hm-sn'],['q-mn','q-sn'],['sm-mn','sm-sn']];
+  pairs.forEach(function(p){
+    var m=document.getElementById(p[0]), s=document.getElementById(p[1]);
+    if(m) m.style.display=dark?'none':'block';
+    if(s) s.style.display=dark?'block':'none';
+  });
+  if(save){ sj('settings:user').then(function(c){ var cfg=c||{}; cfg.theme=g.theme; ss('settings:user',cfg); }); }
+}
+document.getElementById('hm-theme').addEventListener('click', function(){ applyTheme(g.theme!=='dark'); });
+document.getElementById('su-theme').addEventListener('click', function(){ applyTheme(g.theme!=='dark'); });
+document.getElementById('btn-tq').addEventListener('click', function(){ applyTheme(g.theme!=='dark'); });
+document.getElementById('sm-theme').addEventListener('click', function(){ applyTheme(g.theme!=='dark'); });
+if(document.getElementById('rv-theme')) document.getElementById('rv-theme').addEventListener('click', function(){ applyTheme(g.theme!=='dark'); });
+
+// ════════════════════════════════════════ TOAST
+var toastTimer=null;
+function toast(m){ var el=document.getElementById('toast-el'); el.textContent=m; el.classList.add('vis'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('vis'); },2400); }
+
+// ════════════════════════════════════════ MODAL
+var mRes=null;
+function showModal(t,b,ok,cn){
+  document.getElementById('mo-t').textContent=t;
+  document.getElementById('mo-p').textContent=b;
+  document.getElementById('mo-ok').textContent=ok||'OK';
+  document.getElementById('mo-cancel').textContent=cn||'Cancel';
+  document.getElementById('modal').classList.add('vis');
+  return new Promise(function(res){ mRes=res; });
+}
+document.getElementById('mo-cancel').addEventListener('click', function(){ document.getElementById('modal').classList.remove('vis'); if(mRes){ mRes(false); mRes=null; } });
+document.getElementById('mo-ok').addEventListener('click', function(){ document.getElementById('modal').classList.remove('vis'); if(mRes){ mRes(true); mRes=null; } });
+
+// ════════════════════════════════════════ UTILS
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function scls(p){ return p>=75?'cg':p>=55?'co':'cb'; }
+function scol(p){ return p>=75?'var(--gr)':p>=55?'var(--am)':'var(--rd)'; }
+function ft(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+// ════════════════════════════════════════ JSON EXTRACT
+function xj(raw){
+  if(!raw) throw new Error('Empty response');
+  var t=raw.replace(/^```[\w]*\n?/gm,'').replace(/```\s*$/gm,'').trim();
+  var depth=0, start=-1, end=-1;
+  for(var i=0;i<t.length;i++){
+    if(t[i]==='{'){if(depth===0) start=i; depth++;}
+    else if(t[i]==='}'){depth--; if(depth===0){end=i;break;}}
+  }
+  if(start===-1||end===-1) throw new Error('No JSON object found');
+  var chunk=t.slice(start,end+1);
+  try{ return JSON.parse(chunk); }
+  catch(e){
+    var rep=chunk, ob=0, oa=0, ins=false, esc=false;
+    for(var j=0;j<rep.length;j++){
+      var c=rep[j];
+      if(esc){esc=false;continue;}
+      if(c==='\\'&&ins){esc=true;continue;}
+      if(c==='"'){ins=!ins;continue;}
+      if(ins) continue;
+      if(c==='{') ob++; else if(c==='}') ob--;
+      else if(c==='[') oa++; else if(c===']') oa--;
+    }
+    while(oa>0){rep+=']';oa--;} while(ob>0){rep+='}';ob--;}
+    try{ return JSON.parse(rep); }
+    catch(e2){ throw new Error('JSON parse failed: '+e2.message); }
+  }
+}
+
+// ════════════════════════════════════════ SYSTEM PROMPT
+function buildPrompt(cfg){
+  var recentTypes=cfg.recentTypes||[];
+  var heavyTypes=['bowtie','case_study','matrix_mr'];
+  var lastWasHeavy=heavyTypes.indexOf(recentTypes[recentTypes.length-1])!==-1;
+  var lastTwo=recentTypes.length>=2&&recentTypes[recentTypes.length-1]===recentTypes[recentTypes.length-2];
+  var avoidType=null;
+  if(lastTwo) avoidType=recentTypes[recentTypes.length-1];
+  if(lastWasHeavy&&recentTypes.length>=1) avoidType=recentTypes[recentTypes.length-1];
+  var tl=cfg.topics?'\nFocus topics for this session: '+cfg.topics:'';
+  var al=cfg.ang&&cfg.ang.length?'\nClinical focus area (pick the one that fits best): '+cfg.ang.join(', '):'';
+  var cal=cfg.customAng?'\nCustom focus area: '+cfg.customAng:'';
+  var types=(cfg.qt||['mcq','sata']).filter(function(t){return t!==avoidType;});
+  if(!types.length) types=cfg.qt||['mcq'];
+  var avoidLine=avoidType?'\nDo NOT use type "'+avoidType+'" for this question.':'';
+  return 'You are an expert NCLEX question writer. Return ONLY a valid JSON object. No markdown, no backticks, no text before or after the JSON.\n\n'+
+'STYLE RULES:\n'+
+'- Clinical vignettes, realistic patient scenarios\n'+
+'- Bloom\'s application level or higher (analysis, evaluation, synthesis). No pure recall.\n'+
+'- No em dashes. No semicolons. Short sentences.\n'+
+'- Realistic EHR documentation when used: SBAR format, MAR snapshots, lab trend tables, nursing notes. Never bullet dumps.\n'+
+'- The "topic" field: a SHORT specific clinical concept this question tests (e.g. "STEMI", "Septic Shock", "Fluid Overload", "ACE Inhibitors", "Therapeutic Communication", "Delegation Principles"). This is auto-generated per question, not from user input. Be specific.\n\n'+
+'Course: '+cfg.course+tl+al+cal+(avoidLine||'')+'\n'+'Allowed question types: '+(Array.isArray(types)?types.join(', '):types)+'\n\n'+
+'Pick ONE type and return ONE question in exactly that schema. The "topic" field is REQUIRED in all schemas.\n\n'+
+'MCQ:\n{"type":"mcq","specialty":"string","topic":"STEMI","bloom":"application","stem":"string","ehr":null,"options":[{"letter":"A","text":"string"},{"letter":"B","text":"string"},{"letter":"C","text":"string"},{"letter":"D","text":"string"}],"correct":["B"],"rationale":{"overall":"string","A":"string","B":"string","C":"string","D":"string"}}\n\n'+
+'SATA (end stem with "Select all that apply."):\n{"type":"sata","specialty":"string","topic":"Fluid Resuscitation","bloom":"analysis","stem":"string Select all that apply.","ehr":null,"options":[{"letter":"A","text":"string"},{"letter":"B","text":"string"},{"letter":"C","text":"string"},{"letter":"D","text":"string"},{"letter":"E","text":"string"}],"correct":["A","C","D"],"rationale":{"overall":"string","A":"string","B":"string","C":"string","D":"string","E":"string"}}\n\n'+
+'MATRIX_MR:\n{"type":"matrix_mr","specialty":"string","topic":"Post-op Care","bloom":"analysis","stem":"string","ehr":null,"rows":["Intervention 1","Intervention 2","Intervention 3","Intervention 4"],"columns":["Indicated","Contraindicated"],"correct":{"Intervention 1":["Indicated"],"Intervention 2":["Contraindicated"],"Intervention 3":["Indicated"],"Intervention 4":["Contraindicated"]},"rationale":{"overall":"string","Intervention 1":"string","Intervention 2":"string","Intervention 3":"string","Intervention 4":"string"}}\n\n'+
+'BOWTIE:\n{"type":"bowtie","specialty":"string","topic":"Cardiac Tamponade","bloom":"analysis","stem":"string","ehr":null,"actions_options":["Action A","Action B","Action C","Action D","Action E"],"condition_options":["Condition A","Condition B","Condition C","Condition D"],"parameters_options":["Parameter A","Parameter B","Parameter C","Parameter D","Parameter E"],"correct_actions":["Action A","Action C"],"correct_condition":"Condition B","correct_parameters":["Parameter B","Parameter D"],"rationale":{"overall":"string","actions":"string","condition":"string","parameters":"string"}}\n\n'+
+'CLOZE:\n{"type":"cloze","specialty":"string","topic":"IV Medications","bloom":"application","stem_parts":["The nurse should administer "," mg of "," intravenously over "," minutes."],"blanks":[{"id":"B1","options":["25","50","100","200"],"correct":"50"},{"id":"B2","options":["morphine","fentanyl","hydromorphone","naloxone"],"correct":"morphine"},{"id":"B3","options":["5","10","15","30"],"correct":"15"}],"rationale":{"overall":"string","B1":"string","B2":"string","B3":"string"}}\n\n'+
+'CASE_STUDY (3 sequential parts on one patient with clinical progression):\n{"type":"case_study","specialty":"string","topic":"Acute Respiratory Failure","bloom":"analysis","parts":[{"part":1,"ehr":{"Vitals":"HR 110, BP 142/88, RR 28, SpO2 88% on RA, Temp 38.6C","Notes":"62 y/o male admitted with worsening SOB x2 days. PMH: COPD, HTN."},"stem":"string","subtype":"mcq","options":[{"letter":"A","text":"string"},{"letter":"B","text":"string"},{"letter":"C","text":"string"},{"letter":"D","text":"string"}],"correct":["C"],"rationale":{"overall":"string","A":"string","B":"string","C":"string","D":"string"}},{"part":2,"ehr":{"Vitals":"HR 118, BP 136/82, RR 32, SpO2 82% on 4L NC","Labs":"ABG: pH 7.29, PaCO2 58, PaO2 52, HCO3 26, BE -2"},"stem":"string","subtype":"sata","options":[{"letter":"A","text":"string"},{"letter":"B","text":"string"},{"letter":"C","text":"string"},{"letter":"D","text":"string"},{"letter":"E","text":"string"}],"correct":["B","D"],"rationale":{"overall":"string","A":"string","B":"string","C":"string","D":"string","E":"string"}},{"part":3,"ehr":{"Vitals":"HR 98, BP 128/76, RR 18, SpO2 95% on BiPAP","MAR":"Albuterol 2.5mg NEB q4h, Ipratropium 0.5mg NEB q6h, Methylprednisolone 60mg IV q6h"},"stem":"string","subtype":"mcq","options":[{"letter":"A","text":"string"},{"letter":"B","text":"string"},{"letter":"C","text":"string"},{"letter":"D","text":"string"}],"correct":["A"],"rationale":{"overall":"string","A":"string","B":"string","C":"string","D":"string"}}]}\n\n'+
+'\n\nALL schemas require a top-level "question_analysis" field with keys: type_cue, focus, distractors, reasoning.\nReturn ONLY the JSON object. Nothing else.';
+}
+
+// ════════════════════════════════════════ API CALL
+async function callAPI(cfg){
+  var key=getApiKey();
+  if(!key) throw new Error('No API key set');
+  var resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'anthropic-version':'2023-06-01',
+      'x-api-key':key,
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:2000,system:buildPrompt(cfg),messages:[{role:'user',content:'Generate one NCLEX question for course: '+cfg.course+'. Return JSON only.'}]})
+  });
+  if(!resp.ok){var e=new Error('API error '+resp.status);e.status=resp.status;throw e;}
+  var data=await resp.json();
+  var raw=data.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
+  return xj(raw);
+}
+
+async function genQ(cfg,onStatus){
+  var delays=[0,8000,15000,25000];
+  var q=null, lastErr=null;
+  for(var a=0;a<4;a++){
+    if(a>0){
+      var wait=delays[a];
+      var secs=Math.round(wait/1000);
+      if(onStatus) onStatus('Rate limited. Retrying in '+secs+'s…');
+      await new Promise(function(r){ setTimeout(r,wait); });
+    }
+    try{ q=await callAPI(cfg); break; }
+    catch(e){ lastErr=e; if(e.status!==429&&e.status!==529&&a>=2) break; }
+  }
+  if(!q) throw lastErr||new Error('Generation failed after retries');
+  q.timesUsed=1; q.rating=null; q.timestamp=Date.now();
+  // Save to bank async (don't block)
+  ss('bank:'+ek(cfg.course)+':'+uid(), q);
+  return q;
+}
+
+// ════════════════════════════════════════ SCORING
+function scoreQ(q, ans){
+  if(ans===null||ans===undefined) return 0;
+  var t=q.type;
+  if(t==='mcq') return (Array.isArray(ans)&&ans[0]===q.correct[0])?1:0;
+  if(t==='sata'){
+    var cs=new Set(q.correct), ss2=new Set(ans), h=0, m=0;
+    ss2.forEach(function(a){ cs.has(a)?h++:m++; });
+    return Math.max(0,(h/cs.size)-(m/cs.size));
+  }
+  if(t==='matrix_mr'){
+    var rows=Object.keys(q.correct);
+    var sc=rows.map(function(row){
+      var c=new Set(q.correct[row]), s=new Set((ans[row]||[])), h2=0, m2=0;
+      s.forEach(function(x){ c.has(x)?h2++:m2++; });
+      return Math.max(0,(h2/Math.max(c.size,1))-(m2/Math.max(c.size,1)));
+    });
+    return sc.length?sc.reduce(function(a,b){ return a+b; },0)/sc.length:0;
+  }
+  if(t==='bowtie'){
+    var s2=0;
+    var ca=new Set(q.correct_actions), sa=new Set(ans.actions||[]), ah=0;
+    sa.forEach(function(a){ ca.has(a)&&ah++; });
+    s2+=0.4*(ah/2);
+    s2+=(ans.condition===q.correct_condition)?0.2:0;
+    var cp=new Set(q.correct_parameters), sp=new Set(ans.parameters||[]), ph=0;
+    sp.forEach(function(p){ cp.has(p)&&ph++; });
+    s2+=0.4*(ph/2);
+    return Math.min(1,s2);
+  }
+  if(t==='cloze'){
+    if(!q.blanks||!q.blanks.length) return 0;
+    var cc=0; q.blanks.forEach(function(b){ if((ans[b.id]||'')===b.correct) cc++; });
+    return cc/q.blanks.length;
+  }
+  if(t==='case_study'){
+    if(!Array.isArray(ans)||!ans.length) return 0;
+    var tot=0; ans.forEach(function(pa){ tot+=pa.score||0; });
+    return tot/Math.max(q.parts.length,1);
+  }
+  return 0;
+}
+
+// ════════════════════════════════════════ HOME
+async function initHome(){
+  show('hm');
+  // Update API key button indicator
+  var kBtn=document.getElementById('hm-apikey-btn');
+  if(kBtn) kBtn.style.color=getApiKey()?'var(--gr)':'var(--am)';
+  var cfg=await sj('settings:user');
+  if(cfg){
+    applyTheme(cfg.theme==='dark', false);
+    if(cfg.lastSetup) Object.assign(scfg, cfg.lastSetup);
+  } else {
+    applyTheme(false, false);
+  }
+
+  var last=await findResumable();
+  var cb=document.getElementById('hm-cont');
+  if(last){ cb.style.display='flex'; cb.onclick=function(){ g.sess=last; runQ(last.answers.length); }; }
+  else cb.style.display='none';
+
+  var hist=await loadHist();
+  var hSec=document.getElementById('hm-hist'), hList=document.getElementById('hm-hist-list');
+  hList.innerHTML='';
+  if(hist.length){
+    hSec.style.display='block';
+    hist.slice(0,5).forEach(function(s){
+      var pts=s.scores.reduce(function(a,b){ return a+(b||0); },0);
+      var pct=s.scores.length?Math.round((pts/s.scores.length)*100):0;
+      var d=document.createElement('div'); d.className='si';
+      var date=new Date(s.startTime).toLocaleDateString();
+      var c=s.course||s.specialty||'';
+      var tp=s.topics?(' \u00b7 '+s.topics.slice(0,24)+(s.topics.length>24?'...':'')):'';
+      d.innerHTML='<span class="sim">'+date+' \u00b7 '+c+tp+'</span><span class="sisc '+scls(pct)+'">'+pct+'%</span>';
+      d.onclick=function(){ g.sess=s; showSummary(); };
+      hList.appendChild(d);
+    });
+    if(hist.length>=3){
+      var td=hist.slice(0,8).reverse().map(function(s){ var p=s.scores.reduce(function(a,b){return a+(b||0);},0); return s.scores.length?Math.round((p/s.scores.length)*100):0; });
+      drawTrend(td);
+      document.getElementById('hm-trend').style.display='block';
+    }
+  } else hSec.style.display='none';
+
+  if(hist.length>=2){
+    var byC={};
+    hist.forEach(function(s){ var c=s.course||s.specialty||'Unknown'; if(!byC[c]) byC[c]={pts:0,cnt:0}; byC[c].pts+=s.scores.reduce(function(a,b){return a+(b||0);},0); byC[c].cnt+=s.scores.length; });
+    var pSec=document.getElementById('hm-perf'), pList=document.getElementById('hm-perf-list');
+    pSec.style.display='block'; pList.innerHTML='';
+    Object.keys(byC).sort(function(a,b){ return (byC[a].pts/Math.max(byC[a].cnt,1))-(byC[b].pts/Math.max(byC[b].cnt,1)); }).forEach(function(c){
+      var pct=byC[c].cnt?Math.round((byC[c].pts/byC[c].cnt)*100):0;
+      var d=document.createElement('div'); d.className='si'; d.style.cursor='default';
+      d.innerHTML='<span class="sim">'+c+'</span><span class="sisc '+scls(pct)+'">'+pct+'%</span>';
+      pList.appendChild(d);
+    });
+  } else document.getElementById('hm-perf').style.display='none';
+}
+
+function drawTrend(data){
+  var svg=document.getElementById('tr-svg'); if(!svg||data.length<2) return;
+  var W=300,H=56,pad=6;
+  var mn=Math.min.apply(null,data)-5, mx=Math.max.apply(null,data)+5;
+  if(mx-mn<20){ mn=Math.max(0,mn-10); mx=Math.min(100,mx+10); }
+  var pts=data.map(function(v,i){ return [Math.round(pad+(i/(data.length-1))*(W-pad*2)), Math.round(H-pad-((v-mn)/(mx-mn))*(H-pad*2))]; });
+  var pd=pts.map(function(p,i){ return (i===0?'M':'L')+p[0]+','+p[1]; }).join(' ');
+  var ad=pd+' L'+pts[pts.length-1][0]+','+(H-pad)+' L'+pts[0][0]+','+(H-pad)+' Z';
+  svg.innerHTML='<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ac)" stop-opacity=".18"/><stop offset="100%" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+ad+'" fill="url(#tg)"/>'+
+    '<path d="'+pd+'" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+    pts.map(function(p,i){ var col=data[i]>=75?'var(--gr)':data[i]>=55?'var(--am)':'var(--rd)'; return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+col+'" stroke="var(--sf)" stroke-width="1.5"/>'; }).join('');
+}
+
+async function findResumable(){
+  var keys=await sl('session:'); keys.sort(); keys.reverse();
+  for(var i=0;i<keys.length;i++){ var s=await sj(keys[i]); if(s&&!s.complete&&s.questions&&s.answers&&s.questions.length>s.answers.length) return s; }
+  return null;
+}
+
+async function loadHist(){
+  var keys=await sl('session:'); var sessions=[];
+  for(var i=0;i<keys.length;i++){ var s=await sj(keys[i]); if(s&&s.complete) sessions.push(s); }
+  sessions.sort(function(a,b){ return b.startTime-a.startTime; });
+  return sessions.slice(0,10);
+}
+
+document.getElementById('hm-new').addEventListener('click', function(){ showSetup(); });
+document.getElementById('hm-apikey-btn').addEventListener('click', function(){
+  showApiKeyModal(function(){
+    var kBtn=document.getElementById('hm-apikey-btn');
+    if(kBtn) kBtn.style.color=getApiKey()?'var(--gr)':'var(--am)';
+    toast('API key saved');
+  });
+});
+document.getElementById('hm-clear-btn') && document.getElementById('hm-clear-btn').addEventListener('click', async function(){
+  var ok=await showModal('Clear Session History?','This will permanently delete all past sessions and scores. This cannot be undone.','Clear Everything','Cancel');
+  if(!ok) return;
+  var keys=await sl('session:');
+  for(var i=0;i<keys.length;i++){ await sdel(keys[i]); }
+  var bankKeys=await sl('bank:');
+  for(var i=0;i<bankKeys.length;i++){ await sdel(bankKeys[i]); }
+  // Also clear settings
+  await sdel('settings:user');
+  toast('History cleared');
+  await initHome();
+});
+
+// ════════════════════════════════════════ SETUP
+async function showSetup(){
+  show('su');
+  var cfg=await sj('settings:user');
+  if(cfg&&cfg.lastSetup) Object.assign(scfg, cfg.lastSetup);
+  renderSetup();
+}
+
+function renderSetup(){
+  document.querySelectorAll('.mc').forEach(function(c){ c.classList.toggle('sel', c.dataset.mode===scfg.mode); });
+  document.querySelectorAll('#course-cg .chip').forEach(function(c){ c.classList.toggle('sel', c.dataset.val===scfg.course); });
+  document.getElementById('topics-in').value=scfg.topics||'';
+  document.querySelectorAll('#qt-cg .chip').forEach(function(c){ c.classList.toggle('sel', scfg.qt.indexOf(c.dataset.val)!==-1); });
+  document.querySelectorAll('#ang-cg .chip').forEach(function(c){ if(c.id==='ang-custom-chip') return; c.classList.toggle('sel', scfg.ang.indexOf(c.dataset.val)!==-1); });
+  document.getElementById('sz-in').value=scfg.sz;
+  document.getElementById('tm-in').value=scfg.tsec;
+  document.getElementById('time-field').style.display=scfg.mode==='exam'?'block':'none';
+}
+
+document.querySelectorAll('.mc').forEach(function(c){
+  c.addEventListener('click', function(){
+    document.querySelectorAll('.mc').forEach(function(x){ x.classList.remove('sel'); });
+    c.classList.add('sel'); scfg.mode=c.dataset.mode;
+    document.getElementById('time-field').style.display=scfg.mode==='exam'?'block':'none';
+  });
+});
+document.querySelectorAll('#course-cg .chip').forEach(function(c){
+  c.addEventListener('click', function(){ document.querySelectorAll('#course-cg .chip').forEach(function(x){ x.classList.remove('sel'); }); c.classList.add('sel'); scfg.course=c.dataset.val; });
+});
+document.querySelectorAll('#qt-cg .chip').forEach(function(c){
+  c.addEventListener('click', function(){ c.classList.toggle('sel'); scfg.qt=Array.from(document.querySelectorAll('#qt-cg .chip.sel')).map(function(x){ return x.dataset.val; }); });
+});
+document.querySelectorAll('#ang-cg .chip').forEach(function(c){
+  if(c.id==='ang-custom-chip') return;
+  c.addEventListener('click', function(){ c.classList.toggle('sel'); scfg.ang=Array.from(document.querySelectorAll('#ang-cg .chip.sel:not(#ang-custom-chip)')).map(function(x){ return x.dataset.val; }); });
+});
+document.getElementById('ang-custom-chip').addEventListener('click', function(){
+  var inp=document.getElementById('ang-custom-in');
+  var sh=inp.style.display==='block';
+  inp.style.display=sh?'none':'block';
+  document.getElementById('ang-custom-chip').classList.toggle('sel',!sh);
+  if(!sh) inp.focus();
+});
+document.getElementById('ang-custom-in').addEventListener('input', function(e){ scfg.customAng=e.target.value.trim(); });
+document.getElementById('su-home-btn').addEventListener('click', function(){ initHome(); });
+if(document.getElementById('sm-logo')) document.getElementById('sm-logo').addEventListener('click', function(){ initHome(); });
+if(document.getElementById('su-logo')) document.getElementById('su-logo').addEventListener('click', function(){ initHome(); });
+
+
+document.getElementById('su-start').addEventListener('click', function(){
+  requireApiKey(async function(){
+  scfg.topics=document.getElementById('topics-in').value.trim();
+  scfg.sz=Math.max(1,parseInt(document.getElementById('sz-in').value)||10);
+  scfg.tmin=Math.max(0.5,parseFloat(document.getElementById('tm-in').value)||1.5);
+  if(!scfg.course){ toast('Please select a course focus'); return; }
+  if(!scfg.qt.length){ toast('Select at least one question type'); return; }
+  var cfg=await sj('settings:user')||{};
+  cfg.lastSetup=JSON.parse(JSON.stringify(scfg));
+  await ss('settings:user',cfg);
+  g.sess={
+    id:'session:'+Date.now(), course:scfg.course, topics:scfg.topics,
+    qt:scfg.qt.slice(), ang:scfg.ang.slice(), customAng:scfg.customAng,
+    sz:scfg.sz, mode:scfg.mode, tsec:Math.round((scfg.tmin||1.5)*60),
+    questions:[], answers:[], scores:[], flags:[], ratings:{},
+    startTime:Date.now(), complete:false
+  };
+  await ss(g.sess.id, g.sess);
+  g.pf=null;
+  runQ(0);
+
+  });
+});
+
+// ════════════════════════════════════════ NAV HELPERS
+function dotState(sess,idx){
+  var answered=sess.answers[idx]!==undefined;
+  var score=sess.scores[idx];
+  var pct=score!==undefined?Math.round(score*100):null;
+  var isFlagged=(sess.flags||[]).indexOf(idx)!==-1;
+  var cls='';
+  if(answered&&pct!==null){if(pct>=100)cls='dok';else if(pct>0)cls='dpt';else cls='dno';}
+  if(isFlagged)cls+=(cls?' ':'')+' dfl';
+  return cls.trim();
+}
+function buildSideNav(sess,curIdx,isExam,onClick,innerId){
+  var inner=document.getElementById(innerId); if(!inner)return;
+  inner.innerHTML='';
+  (sess.questions||[]).forEach(function(q,idx){
+    if(!q)return;
+    var btn=document.createElement('button');
+    btn.className='snd'+(idx===curIdx?' cur':'')+(isExam?' xlock':'');
+    var ds=dotState(sess,idx);
+    var dot=document.createElement('div');dot.className='sn-dot'+(ds?' '+ds:'');dot.textContent=idx+1;
+    var lbl=document.createElement('div');lbl.className='sn-lbl';lbl.textContent=q.topic||TLBL[q.type]||'Q'+(idx+1);
+    btn.appendChild(dot);btn.appendChild(lbl);
+    if(!isExam) btn.addEventListener('click',function(){onClick(idx);});
+    inner.appendChild(btn);
+  });
+}
+function buildTopNav(sess,curIdx,isExam,onClick,navId){
+  var nav=document.getElementById(navId); if(!nav)return;
+  nav.innerHTML='';
+  (sess.questions||[]).forEach(function(q,idx){
+    if(!q)return;
+    var btn=document.createElement('button');
+    btn.className='tnd'+(idx===curIdx?' cur':'')+(isExam?' xlock':'');
+    var ds=dotState(sess,idx);
+    if(ds)ds.trim().split(/\s+/).forEach(function(c){if(c)btn.classList.add(c);});
+    btn.textContent=idx+1;
+    if(!isExam) btn.addEventListener('click',function(){onClick(idx);});
+    nav.appendChild(btn);
+  });
+}
+function updateNav(sess,curIdx){
+  var isExam=sess.mode==='exam'&&!sess.complete;
+  buildSideNav(sess,curIdx,isExam,function(i){runQ(i);},'q-sn-inner');
+  buildTopNav(sess,curIdx,isExam,function(i){runQ(i);},'q-topnav');
+}
+var TLBL={mcq:'MCQ',sata:'SATA',matrix_mr:'Matrix',bowtie:'Bow-tie',cloze:'Fill-in-Blank',case_study:'Case Study'};
+var HEAVY=['bowtie','case_study','matrix_mr'];
+
+// ════════════════════════════════════════ QUESTION SCREEN
+async function runQ(idx){
+  show('qs');
+  g.qIdx=idx; g.ans=null; g.ansLocked=false; g.qStartTime=0; stopTimer();
+  g.hlMode=false; document.getElementById('btn-hl').classList.remove('ion');
+
+  var nxt=document.getElementById('nxt-btn');
+  nxt.disabled=true; nxt.textContent='Next'; nxt.onclick=null;
+  document.getElementById('btn-fl').classList.toggle('ifl',(g.sess.flags||[]).indexOf(idx)!==-1);
+  document.getElementById('q-tc').style.display=g.sess.mode==='exam'?'flex':'none';
+
+  var qb=document.getElementById('q-body');
+  qb.innerHTML='<div class="ldst"><div class="spin spinlg"></div><span>Generating question…</span></div>';
+
+  updateNav(g.sess, idx);
+
+  if(!g.sess.recentTypes) g.sess.recentTypes=[];
+  var cfg={course:g.sess.course, topics:g.sess.topics, qt:g.sess.qt, ang:g.sess.ang, customAng:g.sess.customAng, recentTypes:g.sess.recentTypes};
+  var qd;
+  if(g.sess.questions[idx]){
+    qd=g.sess.questions[idx];
+  } else if(g.pf){
+    qd=g.pf; g.pf=null; g.pfFlight=false;
+    g.sess.questions[idx]=qd;
+    if(!g.sess.recentTypes) g.sess.recentTypes=[];
+    g.sess.recentTypes.push(qd.type); if(g.sess.recentTypes.length>6) g.sess.recentTypes.shift();
+    ss(g.sess.id, g.sess);
+  } else {
+    try{
+      qd=await genQ(cfg,function(msg){ var qb2=document.getElementById('q-body'); if(qb2) qb2.innerHTML='<div class="ldst"><div class="spin spinlg"></div><span>'+msg+'</span></div>'; });
+      g.sess.questions[idx]=qd;
+      if(!g.sess.recentTypes) g.sess.recentTypes=[];
+      g.sess.recentTypes.push(qd.type); if(g.sess.recentTypes.length>6) g.sess.recentTypes.shift();
+      ss(g.sess.id, g.sess);
+    } catch(e){
+      qb.innerHTML='<div class="ldst"><h3 style="color:var(--rd);font-size:17px;margin-bottom:8px">Generation Failed</h3><p style="color:var(--tx2);font-size:14px;margin-bottom:18px">'+(e.message||'Unknown error')+'</p><button class="btn bp" id="retry-btn">Retry</button></div>';
+      document.getElementById('retry-btn').addEventListener('click',function(){runQ(idx);});
+      return;
+    }
+  }
+
+  g.curQ=qd;
+  g.qStartTime=Date.now();
+  renderQ(qd, idx);
+  updateNav(g.sess, idx);
+
+  if(g.sess.answers[idx]!==undefined){
+    g.ans=g.sess.answers[idx]; g.ansLocked=true;
+    if(g.sess.mode==='tutor') showTutorFeedback(qd, idx);
+    nxt.disabled=false;
+    nxt.textContent=idx>=g.sess.sz-1?'See Results':'Next';
+  } else if(g.sess.mode==='exam'){
+    g.tSec=g.sess.tsec; g.qStartTime=Date.now(); updateTimer(); startTimer();
+  } else {
+    g.qStartTime=Date.now();
+  }
+
+  var ni=idx+1;
+  if(ni<g.sess.sz&&!g.sess.questions[ni]&&!g.pf&&!g.pfFlight){
+    setTimeout(function(){ pfNext(ni, cfg); }, 18000);
+  }
+}
+
+
+async function pfNext(idx, cfg){
+  if(g.pf||(g.sess.questions&&g.sess.questions[idx])) return;
+  try{ g.pf=await genQ(cfg); } catch(e){ g.pf=null; }
+}
+
+function renderQ(q, idx){
+  var total=g.sess.sz;
+  var body=document.getElementById('q-body');
+  body.innerHTML='';
+
+  // Update topbar counter
+  var tbNum=document.getElementById('q-tb-num');
+  if(tbNum) tbNum.textContent='Q'+(idx+1)+' of '+total;
+
+  // Case study badge in body still
+  if(q.type==='case_study'){
+    var cb=document.createElement('span');cb.className='cbadge';cb.style.cssText='display:inline-block;margin-bottom:10px';cb.textContent='Case Study';
+    body.appendChild(cb);
+  }
+
+  // Progress bar
+  var pb=document.createElement('div'); pb.className='qpb';
+  pb.innerHTML='<div class="qpbf" style="width:'+Math.round(idx/total*100)+'%"></div>';
+  body.appendChild(pb);
+
+  if(q.type==='case_study') renderCase(q, body, idx);
+  else renderSingle(q, body);
+}
+
+
+function renderSingle(q, container){
+  if(q.ehr&&typeof q.ehr==='object'&&Object.keys(q.ehr).length) renderEHR(q.ehr, container);
+  var st=document.createElement('div'); st.className='qst'; st.id='q-st';
+  st.textContent=q.stem||(q.stem_parts?q.stem_parts.join('…'):'');
+  container.appendChild(st);
+  var ar=document.createElement('div'); ar.id='ans-area'; container.appendChild(ar);
+  if(q.type==='mcq'||q.type==='sata') buildMCQ(q, ar);
+  else if(q.type==='matrix_mr') buildMx(q, ar);
+  else if(q.type==='bowtie') buildBt(q, ar);
+  else if(q.type==='cloze') buildCl(q, ar);
+  else buildMCQ(q, ar);
+}
+
+// CASE STUDY
+function renderCase(q, container, qi){
+  g.cpi=0; g.cans=[];
+  var ex=g.sess.answers[qi];
+  if(Array.isArray(ex)){ g.cans=ex.slice(); g.cpi=g.cans.length; }
+
+  var info=document.createElement('div'); info.className='case-info';
+  info.textContent='Unfolding 3-part case study. Rationale is held until all parts are answered.';
+  container.appendChild(info);
+
+  var pnav=document.createElement('div'); pnav.className='cpnav'; pnav.id='case-pnav';
+  (q.parts||[]).forEach(function(p){
+    var d=document.createElement('div'); d.className='cpd'; d.textContent=p.part;
+    d.classList.toggle('done', p.part-1<g.cpi);
+    d.classList.toggle('cur', p.part-1===g.cpi);
+    pnav.appendChild(d);
+  });
+  container.appendChild(pnav);
+
+  var pa=document.createElement('div'); pa.id='case-part-area'; container.appendChild(pa);
+  renderCasePart(q, qi);
+}
+
+function renderCasePart(q, qi){
+  var ar=document.getElementById('case-part-area'); if(!ar) return;
+  ar.innerHTML='';
+  var part=q.parts[g.cpi]; if(!part) return;
+  if(part.ehr&&Object.keys(part.ehr).length) renderEHR(part.ehr, ar);
+  var st=document.createElement('div'); st.className='qst'; st.textContent=part.stem; ar.appendChild(st);
+  var aa=document.createElement('div'); aa.id='ans-area'; ar.appendChild(aa);
+  var sq={type:part.subtype||'mcq', options:part.options, correct:part.correct, ehr:null, rationale:part.rationale};
+  g.ans=null; g.ansLocked=false;
+  buildMCQ(sq, aa);
+  var nxt=document.getElementById('nxt-btn');
+  nxt.disabled=true; nxt.onclick=null;
+  nxt.onclick=async function(){
+    if(!g.ans||g.ansLocked) return;
+    g.ansLocked=true;
+    var ps=scoreQ(sq, g.ans);
+    g.cans.push({partIdx:g.cpi, answer:g.ans, score:ps});
+    var dots=document.querySelectorAll('.cpd');
+    if(dots[g.cpi]){dots[g.cpi].classList.remove('cur');dots[g.cpi].classList.add('done');}
+    if(g.cpi<q.parts.length-1){
+      g.cpi++;
+      if(dots[g.cpi]) dots[g.cpi].classList.add('cur');
+      g.ans=null; g.ansLocked=false;
+      nxt.disabled=true; nxt.onclick=null;
+      setTimeout(function(){renderCasePart(q,qi);},150);
+    } else {
+      var totalSc=g.cans.reduce(function(a,pa){return a+pa.score;},0)/q.parts.length;
+      var elapsed=Math.round((Date.now()-g.qStartTime)/1000);
+      g.sess.answers[qi]=g.cans.slice(); g.sess.scores[qi]=totalSc;
+      if(!g.sess.qtimes) g.sess.qtimes=[];
+      g.sess.qtimes[qi]=elapsed;
+      ss(g.sess.id,g.sess); updateNav(g.sess,qi);
+      nxt.onclick=null;
+      var isLast=qi>=g.sess.sz-1;
+      if(g.sess.mode==='tutor'){
+        showCaseRat(q,qi);
+        nxt.disabled=false;
+        nxt.textContent=isLast?'See Results':'Next';
+        nxt.onclick=function(){nxt.onclick=null; if(isLast) endSession(); else runQ(qi+1);};
+      } else {
+        if(isLast) endSession(); else runQ(qi+1);
+      }
+    }
+  };
+}
+
+function showCaseRat(q, qi){
+  var ar=document.getElementById('case-part-area'); if(!ar) return;
+  var totalSc=g.sess.scores[qi]||0;
+  var pct=Math.round(totalSc*100);
+  var bc=pct>=80?'sb-ok':pct>0?'sb-pt':'sb-no';
+  var bl=pct>=80?'Correct':pct>0?'Partial':'Incorrect';
+  var card=document.createElement('div'); card.className='rat';
+  var html='<div class="rathdr"><span class="rattl">Case Study Rationale</span><span class="sb '+bc+'">'+bl+' &mdash; '+pct+'%</span></div>';
+  (q.parts||[]).forEach(function(part,pi){
+    var pa=g.cans[pi]; var ps=pa?Math.round(pa.score*100):0;
+    html+='<div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bd)">';
+    html+='<div style="font-size:11px;font-family:IBM Plex Mono,monospace;color:var(--tx3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Part '+part.part+' &mdash; '+ps+'%</div>';
+    if(part.rationale&&part.rationale.overall) html+='<div class="ratov" style="margin-bottom:8px">'+part.rationale.overall+'</div>';
+    if(part.options&&part.rationale&&pa){
+      var cS=new Set(part.correct||[]), sS=new Set(Array.isArray(pa.answer)?pa.answer:[]);
+      part.options.forEach(function(opt){
+        var r=part.rationale[opt.letter]; if(!r) return;
+        var isCor=cS.has(opt.letter), isSel=sS.has(opt.letter);
+        var cls=isCor?'rc':isSel?'ri':'rn';
+        html+='<div class="ro '+cls+'"><span class="rol">'+opt.letter+'.</span><span class="rot">'+r+'</span></div>';
+      });
+    }
+    html+='</div>';
+  });
+  html+=buildRatingHTML(qi);
+  card.innerHTML=html;
+  ar.appendChild(card);
+  attachRatingEvents(card, qi);
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// EHR
+function renderEHR(ehr, container){
+  var tabs=Object.keys(ehr).filter(function(k){ return ehr[k]; });
+  if(!tabs.length) return;
+  var block=document.createElement('div'); block.className='ehrb';
+  var tabBar=document.createElement('div'); tabBar.className='ehrtabs';
+  var content=document.createElement('div'); content.className='ehrct';
+  content.textContent=ehr[tabs[0]];
+  tabs.forEach(function(tab,i){
+    var btn=document.createElement('button'); btn.className='ehrtab'+(i===0?' on':''); btn.textContent=tab;
+    btn.onclick=function(){ tabBar.querySelectorAll('.ehrtab').forEach(function(t){ t.classList.remove('on'); }); btn.classList.add('on'); content.textContent=ehr[tab]; };
+    tabBar.appendChild(btn);
+  });
+  block.appendChild(tabBar); block.appendChild(content); container.appendChild(block);
+}
+
+// MCQ / SATA
+function buildMCQ(q, container){
+  if(q.type==='sata'){
+    var hint=document.createElement('p'); hint.className='sata-hint'; hint.textContent='Select all that apply.'; container.appendChild(hint);
+    g.ans=[];
+  } else { g.ans=null; }
+  var list=document.createElement('div'); list.className='opts'; list.id='opts-list';
+  (q.options||[]).forEach(function(opt){
+    var wrap=document.createElement('div'); wrap.className='opw';
+    var item=document.createElement('div'); item.className='opi'; item.dataset.letter=opt.letter;
+    item.innerHTML='<span class="opltr">'+opt.letter+'.</span><span class="optext">'+opt.text+'</span>';
+    item.addEventListener('click', function(){
+      if(g.ansLocked) return;
+      if(item.classList.contains('elim')){ item.classList.remove('elim'); var eb=wrap.querySelector('.elimb'); if(eb) eb.classList.remove('on'); return; }
+      if(q.type==='sata'){
+        item.classList.toggle('pick');
+        g.ans=Array.from(list.querySelectorAll('.opi.pick:not(.elim)')).map(function(el){ return el.dataset.letter; });
+      } else {
+        list.querySelectorAll('.opi').forEach(function(el){ el.classList.remove('pick'); });
+        item.classList.add('pick'); g.ans=[opt.letter];
+      }
+      document.getElementById('nxt-btn').disabled=!(g.ans&&g.ans.length>0);
+    });
+    var elim=document.createElement('button'); elim.className='elimb';
+    elim.innerHTML='<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>';
+    elim.title='Eliminate option';
+    elim.addEventListener('click', function(e){
+      e.stopPropagation(); if(g.ansLocked) return;
+      var isEl=item.classList.contains('elim');
+      if(isEl){ item.classList.remove('elim'); elim.classList.remove('on'); }
+      else {
+        if(item.classList.contains('pick')){
+          item.classList.remove('pick');
+          if(q.type==='sata') g.ans=(g.ans||[]).filter(function(a){ return a!==opt.letter; });
+          else g.ans=null;
+          document.getElementById('nxt-btn').disabled=!(g.ans&&g.ans.length>0);
+        }
+        item.classList.add('elim'); elim.classList.add('on');
+      }
+    });
+    wrap.appendChild(item); wrap.appendChild(elim); list.appendChild(wrap);
+  });
+  container.appendChild(list);
+}
+
+// MATRIX
+function buildMx(q, container){
+  g.ans={};
+  var w=document.createElement('div'); w.className='mxw';
+  var t=document.createElement('table'); t.className='mxt';
+  var thead=document.createElement('thead');
+  var hr=document.createElement('tr');
+  hr.innerHTML='<th></th>'+(q.columns||[]).map(function(c){ return '<th>'+c+'</th>'; }).join('');
+  thead.appendChild(hr); t.appendChild(thead);
+  var tbody=document.createElement('tbody');
+  (q.rows||[]).forEach(function(row){
+    g.ans[row]=[];
+    var tr=document.createElement('tr'); tr.dataset.row=row;
+    tr.innerHTML='<td>'+row+'</td>';
+    (q.columns||[]).forEach(function(col){
+      var td=document.createElement('td');
+      var cb=document.createElement('input'); cb.type='checkbox'; cb.className='mxcb'; cb.dataset.row=row; cb.dataset.col=col;
+      cb.addEventListener('change', function(){
+        if(g.ansLocked){cb.checked=!cb.checked;return;}
+        var arr=g.ans[row];
+        if(cb.checked){if(arr.indexOf(col)===-1) arr.push(col);}
+        else{var i=arr.indexOf(col);if(i>-1) arr.splice(i,1);}
+        var any=Object.values(g.ans).some(function(a){return a.length>0;});
+        document.getElementById('nxt-btn').disabled=!any;
+      });
+      td.appendChild(cb); tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  t.appendChild(tbody); w.appendChild(t); container.appendChild(w);
+}
+
+// BOWTIE
+function buildBt(q, container){
+  g.ans={actions:[],condition:null,parameters:[]};
+
+  // Selection display at top
+  var selDisp=document.createElement('div');
+  selDisp.id='bt-sel-disp';
+  selDisp.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;align-items:start';
+  selDisp.innerHTML=
+    '<div style="display:flex;flex-direction:column;gap:6px">'+
+      '<div style="font-size:11px;font-family:IBM Plex Mono,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);text-align:center;padding-bottom:2px">Actions</div>'+
+      '<div class="bt-slot" data-slot="a0" style="padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--rs);font-size:13px;color:var(--tx3);min-height:40px;display:flex;align-items:center">Action to Take</div>'+
+      '<div class="bt-slot" data-slot="a1" style="padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--rs);font-size:13px;color:var(--tx3);min-height:40px;display:flex;align-items:center">Action to Take</div>'+
+    '</div>'+
+    '<div style="display:flex;flex-direction:column;align-items:stretch;gap:6px">'+
+      '<div style="font-size:11px;font-family:IBM Plex Mono,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);text-align:center;padding-bottom:2px">Condition</div>'+
+      '<div class="bt-slot" data-slot="c0" style="padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--rs);font-size:13px;color:var(--tx3);min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center">Condition Most Likely</div>'+
+    '</div>'+
+    '<div style="display:flex;flex-direction:column;gap:6px">'+
+      '<div style="font-size:11px;font-family:IBM Plex Mono,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);text-align:center;padding-bottom:2px">Parameters</div>'+
+      '<div class="bt-slot" data-slot="p0" style="padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--rs);font-size:13px;color:var(--tx3);min-height:40px;display:flex;align-items:center">Parameter to Monitor</div>'+
+      '<div class="bt-slot" data-slot="p1" style="padding:8px 12px;border:1.5px dashed var(--bd);border-radius:var(--rs);font-size:13px;color:var(--tx3);min-height:40px;display:flex;align-items:center">Parameter to Monitor</div>'+
+    '</div>';
+  container.appendChild(selDisp);
+
+  // 3-column option table
+  var tbl=document.createElement('div');
+  tbl.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden';
+
+  function colHdr(txt){
+    var h=document.createElement('div');
+    h.style.cssText='padding:9px 12px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx2);text-align:center;border-right:1px solid var(--bd)';
+    h.textContent=txt; return h;
+  }
+  function colHdrLast(txt){
+    var h=document.createElement('div');
+    h.style.cssText='padding:9px 12px;background:var(--sf2);border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx2);text-align:center';
+    h.textContent=txt; return h;
+  }
+  tbl.appendChild(colHdr('Actions to Take'));
+  tbl.appendChild(colHdr('Potential Conditions'));
+  tbl.appendChild(colHdrLast('Parameters to Monitor'));
+
+  // Build rows — max of all option counts
+  var aOpts=q.actions_options||[], cOpts=q.condition_options||[], pOpts=q.parameters_options||[];
+  var maxRows=Math.max(aOpts.length, cOpts.length, pOpts.length);
+
+  function makeCell(text, sec, idx2, borderRight){
+    var cell=document.createElement('div');
+    cell.style.cssText='padding:9px 12px;border-top:1px solid var(--bd);font-size:13px;line-height:1.4;cursor:pointer;transition:background var(--tr);min-height:44px;display:flex;align-items:center'+(borderRight?';border-right:1px solid var(--bd)':'');
+    if(!text){cell.style.cursor='default';return cell;}
+    cell.textContent=text;
+    cell.dataset.sec=sec; cell.dataset.val=text;
+    cell.addEventListener('click',function(){
+      if(g.ansLocked)return;
+      var isSelected=cell.classList.contains('bt-picked');
+      if(isSelected){
+        cell.classList.remove('bt-picked');
+        cell.style.background='';
+        if(sec==='actions'){g.ans.actions=g.ans.actions.filter(function(a){return a!==text;});}
+        else if(sec==='condition'){g.ans.condition=null;}
+        else{g.ans.parameters=g.ans.parameters.filter(function(p){return p!==text;});}
+      } else {
+        if(sec==='actions'&&g.ans.actions.length>=2){toast('Select only 2 actions');return;}
+        if(sec==='parameters'&&g.ans.parameters.length>=2){toast('Select only 2 parameters');return;}
+        if(sec==='condition'){
+          // Deselect previous condition
+          tbl.querySelectorAll('[data-sec="condition"].bt-picked').forEach(function(c){c.classList.remove('bt-picked');c.style.background='';});
+          g.ans.condition=null;
+        }
+        cell.classList.add('bt-picked');
+        cell.style.background='var(--acb)';
+        if(sec==='actions') g.ans.actions.push(text);
+        else if(sec==='condition') g.ans.condition=text;
+        else g.ans.parameters.push(text);
+      }
+      updateBtSlots();
+      document.getElementById('nxt-btn').disabled=!(g.ans.actions.length===2&&g.ans.condition&&g.ans.parameters.length===2);
+    });
+    return cell;
+  }
+
+  for(var i=0;i<maxRows;i++){
+    tbl.appendChild(makeCell(aOpts[i]||'','actions',i,true));
+    tbl.appendChild(makeCell(cOpts[i]||'','condition',i,true));
+    tbl.appendChild(makeCell(pOpts[i]||'','parameters',i,false));
+  }
+  container.appendChild(tbl);
+
+  function updateBtSlots(){
+    var slots=container.querySelectorAll('.bt-slot');
+    slots.forEach(function(s){s.style.background='';s.style.borderColor='var(--bd)';s.style.color='var(--tx3)';});
+    var a=g.ans.actions;
+    if(a[0]){var s0=container.querySelector('[data-slot="a0"]');if(s0){s0.textContent=a[0];s0.style.background='var(--acb)';s0.style.borderColor='var(--ac)';s0.style.color='var(--tx)';}}
+    else{var s0=container.querySelector('[data-slot="a0"]');if(s0)s0.textContent='Action to Take';}
+    if(a[1]){var s1=container.querySelector('[data-slot="a1"]');if(s1){s1.textContent=a[1];s1.style.background='var(--acb)';s1.style.borderColor='var(--ac)';s1.style.color='var(--tx)';}}
+    else{var s1=container.querySelector('[data-slot="a1"]');if(s1)s1.textContent='Action to Take';}
+    if(g.ans.condition){var sc=container.querySelector('[data-slot="c0"]');if(sc){sc.textContent=g.ans.condition;sc.style.background='var(--acb)';sc.style.borderColor='var(--ac)';sc.style.color='var(--tx)';}}
+    else{var sc=container.querySelector('[data-slot="c0"]');if(sc)sc.textContent='Condition';}
+    var p=g.ans.parameters;
+    if(p[0]){var sp0=container.querySelector('[data-slot="p0"]');if(sp0){sp0.textContent=p[0];sp0.style.background='var(--acb)';sp0.style.borderColor='var(--ac)';sp0.style.color='var(--tx)';}}
+    else{var sp0=container.querySelector('[data-slot="p0"]');if(sp0)sp0.textContent='Parameter to Monitor';}
+    if(p[1]){var sp1=container.querySelector('[data-slot="p1"]');if(sp1){sp1.textContent=p[1];sp1.style.background='var(--acb)';sp1.style.borderColor='var(--ac)';sp1.style.color='var(--tx)';}}
+    else{var sp1=container.querySelector('[data-slot="p1"]');if(sp1)sp1.textContent='Parameter to Monitor';}
+  }
+}
+
+
+// ════════════════════════════════════════ APPLY ANSWER UI
+function applyUI(q, ans){
+  if(q.type==='mcq'||q.type==='sata'){
+    var list=document.getElementById('opts-list'); if(!list) return;
+    var cs=new Set(q.correct||[]), ss=new Set(Array.isArray(ans)?ans:[]);
+    list.querySelectorAll('.opi').forEach(function(item){
+      item.classList.add('dis'); item.classList.remove('elim','pick');
+      var l=item.dataset.letter;
+      var isCor=cs.has(l), isSel=ss.has(l);
+      if(isSel&&isCor) item.classList.add('cor');
+      else if(isSel) item.classList.add('inc');
+      else if(isCor) item.classList.add('coru');
+    });
+    list.querySelectorAll('.elimb').forEach(function(b){ b.style.display='none'; });
+  }
+  if(q.type==='matrix_mr'){
+    document.querySelectorAll('.mxcb').forEach(function(cb){ cb.disabled=true; });
+    (q.rows||[]).forEach(function(row){
+      var tr=document.querySelector('.mxt tr[data-row="'+row+'"]'); if(!tr) return;
+      var sel=new Set((ans&&ans[row])||[]), cor=new Set((q.correct&&q.correct[row])||[]);
+      var ok=true;
+      cor.forEach(function(c){ if(!sel.has(c)) ok=false; });
+      sel.forEach(function(s){ if(!cor.has(s)) ok=false; });
+      tr.classList.add(ok?'rok':'rno');
+    });
+  }
+  if(q.type==='bowtie'){
+    // Color the new table-based bowtie cells using data-sec / data-val attributes
+    var parent=document.getElementById('q-body')||document;
+    parent.querySelectorAll('[data-sec][data-val]').forEach(function(cell){
+      var sec=cell.dataset.sec, val=cell.dataset.val;
+      cell.style.cursor='default'; cell.style.pointerEvents='none';
+      var isCor=false, isSel=false;
+      if(sec==='actions'){ isCor=(q.correct_actions||[]).indexOf(val)!==-1; isSel=(ans&&ans.actions||[]).indexOf(val)!==-1; }
+      else if(sec==='condition'){ isCor=val===q.correct_condition; isSel=val===(ans&&ans.condition); }
+      else if(sec==='parameters'){ isCor=(q.correct_parameters||[]).indexOf(val)!==-1; isSel=(ans&&ans.parameters||[]).indexOf(val)!==-1; }
+      if(isSel&&isCor){ cell.style.background='var(--grb)'; cell.style.color='var(--gr)'; cell.style.borderLeft='3px solid var(--gr)'; }
+      else if(isSel){ cell.style.background='var(--rdb)'; cell.style.color='var(--rd)'; cell.style.borderLeft='3px solid var(--rd)'; }
+      else if(isCor){ cell.style.background='var(--grb)'; cell.style.opacity='0.65'; cell.style.borderLeft='3px solid var(--gr)'; }
+    });
+    // Also color the slot display
+    var slots=parent.querySelectorAll('.bt-slot');
+    slots.forEach(function(s){s.style.borderStyle='solid';});
+    var a=ans&&ans.actions||[], cond=ans&&ans.condition, p=ans&&ans.parameters||[];
+    var ca=new Set(q.correct_actions||[]), cp=new Set(q.correct_parameters||[]);
+    function colorSlot(slot,val,isCorrect){ if(!slot||!val) return; slot.style.background=isCorrect?'var(--grb)':'var(--rdb)'; slot.style.borderColor=isCorrect?'var(--gr)':'var(--rd)'; slot.style.color=isCorrect?'var(--gr)':'var(--rd)'; }
+    var btRoot=document.getElementById('bt-sel-disp');
+    if(btRoot){
+      colorSlot(btRoot.querySelector('[data-slot="a0"]'),a[0],ca.has(a[0]));
+      colorSlot(btRoot.querySelector('[data-slot="a1"]'),a[1],ca.has(a[1]));
+      colorSlot(btRoot.querySelector('[data-slot="c0"]'),cond,cond===q.correct_condition);
+      colorSlot(btRoot.querySelector('[data-slot="p0"]'),p[0],cp.has(p[0]));
+      colorSlot(btRoot.querySelector('[data-slot="p1"]'),p[1],cp.has(p[1]));
+    }
+  }
+  if(q.type==='cloze'){
+    document.querySelectorAll('.clsel').forEach(function(sel){
+      sel.disabled=true;
+      var blank=(q.blanks||[]).find(function(b){ return b.id===sel.dataset.blank; });
+      if(!blank) return;
+      sel.classList.add(sel.value===blank.correct?'cor':'inc');
+    });
+  }
+}
+
+// ════════════════════════════════════════ SUBMIT
+// Submit replaced by Next logic
+
+// ════════════════════════════════════════ RATIONALE
+function buildRatingHTML(qIdx){
+  var existR=(g.sess.ratings||{})[qIdx];
+  return '<div class="qrat"><span class="qratlbl">Rate this question:</span>'+
+    [1,2,3].map(function(n){ return '<button class="qstar'+(existR>=n?' on':'')+'" data-qr="'+n+'">\u2605</button>'; }).join('')+
+    '<span id="rat-sv-'+qIdx+'" style="font-size:11px;color:var(--tx3);margin-left:4px">'+(existR?'('+existR+'/3)':'')+'</span></div>';
+}
+
+function attachRatingEvents(card, qIdx){
+  card.querySelectorAll('.qstar').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      var star=parseInt(btn.dataset.qr);
+      if(!g.sess.ratings) g.sess.ratings={};
+      g.sess.ratings[qIdx]=star;
+      card.querySelectorAll('.qstar').forEach(function(b,i){ b.classList.toggle('on',i<star); });
+      var sv=document.getElementById('rat-sv-'+qIdx);
+      if(sv) sv.textContent='('+star+'/3)';
+      await ss(g.sess.id, g.sess);
+    });
+  });
+}
+
+function buildQA(qa){
+  if(!qa) return '';
+  // Only show if the content is substantive (at least 2 meaningful fields)
+  var fields=[qa.type_cue,qa.focus,qa.distractors,qa.reasoning].filter(function(f){return f&&f.trim().length>10;});
+  if(fields.length<2) return '';
+  return '<div style="margin-top:14px;padding:14px;background:var(--pub);border:1px solid var(--pu);border-radius:var(--rs);animation:fi .18s ease">' +
+    '<div style="font-size:11px;font-family:IBM Plex Mono,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--pu);margin-bottom:10px">Question Analysis</div>' +
+    (qa.type_cue?'<div style="display:flex;gap:8px;margin-bottom:7px;font-size:13px"><span style="font-weight:600;color:var(--pu);min-width:80px;font-size:12px">Type cue</span><span style="color:var(--tx2)">'+qa.type_cue+'</span></div>':'') +
+    (qa.focus?'<div style="display:flex;gap:8px;margin-bottom:7px;font-size:13px"><span style="font-weight:600;color:var(--pu);min-width:80px;font-size:12px">Focus</span><span style="color:var(--tx2)">'+qa.focus+'</span></div>':'') +
+    (qa.distractors?'<div style="display:flex;gap:8px;margin-bottom:7px;font-size:13px"><span style="font-weight:600;color:var(--pu);min-width:80px;font-size:12px">Distractors</span><span style="color:var(--tx2)">'+qa.distractors+'</span></div>':'') +
+    (qa.reasoning?'<div style="display:flex;gap:8px;margin-bottom:0;font-size:13px"><span style="font-weight:600;color:var(--pu);min-width:80px;font-size:12px">Reasoning</span><span style="color:var(--tx2)">'+qa.reasoning+'</span></div>':'') +
+  '</div>';
+}
+
+function showRat(q, qIdx){
+  var body=document.getElementById('q-body');
+  var score=g.sess.scores[qIdx]||0;
+  var pct=Math.round(score*100);
+  var bc=pct>=100?'sb-ok':pct>0?'sb-pt':'sb-no';
+  var bl=pct>=100?'Correct':pct>0?'Partial Credit':'Incorrect';
+  var card=document.createElement('div'); card.className='rat';
+  var html='<div class="rathdr"><span class="rattl">Rationale</span><span class="sb '+bc+'">'+bl+' &mdash; '+pct+'%</span></div>';
+  if(q.rationale&&q.rationale.overall) html+='<div class="ratov">'+q.rationale.overall+'</div>';
+  if((q.type==='mcq'||q.type==='sata')&&q.options){
+    var cs=new Set(q.correct||[]), ss2=new Set(Array.isArray(g.sess.answers[qIdx])?g.sess.answers[qIdx]:[]);
+    q.options.forEach(function(opt){
+      var r=q.rationale&&q.rationale[opt.letter]; if(!r) return;
+      var isCor=cs.has(opt.letter), isSel=ss2.has(opt.letter);
+      html+='<div class="ro '+(isCor?'rc':isSel?'ri':'rn')+'"><span class="rol">'+opt.letter+'.</span><span class="rot">'+r+'</span></div>';
+    });
+  }
+  if(q.type==='bowtie'&&q.rationale){ ['actions','condition','parameters'].forEach(function(k){ if(q.rationale[k]) html+='<div class="ro rn"><span class="rol">'+k.charAt(0).toUpperCase()+'.</span><span class="rot">'+q.rationale[k]+'</span></div>'; }); }
+  if(q.type==='cloze'&&q.blanks){ q.blanks.forEach(function(b){ if(q.rationale&&q.rationale[b.id]) html+='<div class="ro rn"><span class="rol">'+b.id+'.</span><span class="rot">'+q.rationale[b.id]+'</span></div>'; }); }
+  html+=buildRatingHTML(qIdx);
+  card.innerHTML=html;
+  body.appendChild(card);
+  attachRatingEvents(card, qIdx);
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ════════════════════════════════════════ NEXT
+document.getElementById('nxt-btn').addEventListener('click', async function nxtClick(){
+  if(!g.curQ||g.curQ.type==='case_study') return;
+  if(g.ansLocked){
+    // Already answered — just advance
+    var next=g.qIdx+1;
+    if(next>=g.sess.sz) await endSession();
+    else runQ(next);
+    return;
+  }
+  if(!g.ans&&g.curQ.type!=='matrix_mr') return;
+  // Lock answer
+  g.ansLocked=true; stopTimer();
+  var elapsed=Math.round((Date.now()-g.qStartTime)/1000);
+  if(!g.sess.qtimes) g.sess.qtimes=[];
+  g.sess.qtimes[g.qIdx]=elapsed;
+  var score=scoreQ(g.curQ, g.ans);
+  g.sess.answers[g.qIdx]=g.ans; g.sess.scores[g.qIdx]=score;
+  await ss(g.sess.id, g.sess);
+  updateNav(g.sess, g.qIdx);
+  var tag=document.getElementById('q-tag'); if(tag) tag.classList.add('vis');
+  var isLast=g.qIdx>=g.sess.sz-1;
+  if(g.sess.mode==='tutor'){
+    applyUI(g.curQ, g.ans);
+    showRat(g.curQ, g.qIdx);
+    document.getElementById('nxt-btn').textContent=isLast?'See Results':'Continue';
+  } else {
+    // Exam: no feedback, advance immediately
+    if(isLast) await endSession();
+    else runQ(g.qIdx+1);
+  }
+});
+
+// ════════════════════════════════════════ NAV DOTS
+function updateNavDots(){
+  // refresh nav dot states after answering
+  if(!g.sess) return;
+  var idx=g.qIdx;
+  var score=g.sess.scores[idx]||0;
+  var pct=Math.round(score*100);
+  var dotClass=pct>=100?'dok':pct>0?'dpt':'dno';
+  // Side nav dots (for review use rvd class, question screen doesn't have side nav yet)
+  // For now just a placeholder - full nav rebuild happens on next runQ call
+}
+
+// ════════════════════════════════════════ FLAG
+document.getElementById('btn-fl').addEventListener('click', function(){
+  if(!g.sess) return;
+  var flags=g.sess.flags||[]; var idx=g.qIdx;
+  var flagged=flags.indexOf(idx)!==-1;
+  if(flagged){ g.sess.flags=flags.filter(function(f){ return f!==idx; }); document.getElementById('btn-fl').classList.remove('ifl'); toast('Flag removed'); }
+  else { flags.push(idx); g.sess.flags=flags; document.getElementById('btn-fl').classList.add('ifl'); toast('Flagged for review'); }
+  ss(g.sess.id, g.sess);
+});
+
+// ════════════════════════════════════════ END SESSION
+document.getElementById('btn-end').addEventListener('click', async function(){
+  var answered=g.sess.answers.filter(function(a){ return a!==undefined; }).length;
+  var ok=await showModal('End Session?','You\'ve answered '+answered+' of '+g.sess.sz+' questions.','End Session','Keep Going');
+  if(ok){ stopTimer(); await endSession(); }
+});
+
+document.getElementById('q-logo').addEventListener('click', async function(){
+  var ok=await showModal('Go Home?','Session saved. Continue later from home.','Go Home','Stay');
+  if(ok){ stopTimer(); initHome(); }
+});
+document.getElementById('rv-logo').addEventListener('click', function(){ initHome(); });
+
+// ════════════════════════════════════════ TIMER
+function updateTimer(){
+  var tc=document.getElementById('q-tc'), td=document.getElementById('q-td');
+  if(!td) return;
+  td.textContent=ft(Math.max(0,g.tSec));
+  var pct=g.tSec/Math.max(g.sess.tsec,1);
+  tc.className='tc'+(pct<=0.2?' td':pct<=0.4?' tw':'');
+}
+function startTimer(){
+  g.tInt=setInterval(function(){
+    g.tSec=Math.max(0,g.tSec-1); updateTimer();
+    if(g.tSec<=0){ stopTimer(); autoSub(); }
+  },1000);
+}
+function stopTimer(){ if(g.tInt){ clearInterval(g.tInt); g.tInt=null; } }
+async function autoNext(){
+  if(g.ansLocked||!g.curQ||g.curQ.type==='case_study') return;
+  if(!g.ans||(Array.isArray(g.ans)&&!g.ans.length)){
+    if(g.curQ.type==='mcq'||g.curQ.type==='sata') g.ans=[];
+    else if(g.curQ.type==='matrix_mr') g.ans={};
+    else if(g.curQ.type==='bowtie') g.ans={actions:[],condition:null,parameters:[]};
+    else if(g.curQ.type==='cloze') g.ans={};
+  }
+  toast('Time expired');
+  // auto-advance on timer expiry
+  g.ansLocked=true;
+  var elapsed2=Math.round((Date.now()-g.qStartTime)/1000);
+  if(!g.sess.qtimes) g.sess.qtimes=[];
+  g.sess.qtimes[g.qIdx]=elapsed2;
+  var score2=scoreQ(g.curQ,g.ans);
+  g.sess.answers[g.qIdx]=g.ans; g.sess.scores[g.qIdx]=score2;
+  ss(g.sess.id,g.sess); updateNav(g.sess,g.qIdx);
+  var next2=g.qIdx+1;
+  if(next2>=g.sess.sz) endSession(); else runQ(next2);
+}
+
+// ════════════════════════════════════════ END SESSION
+async function endSession(){
+  stopTimer();
+  g.sess.complete=true; g.sess.endTime=Date.now();
+  g.sess.sz=Math.max(g.sess.answers.filter(function(a){ return a!==undefined; }).length, 1);
+  await ss(g.sess.id, g.sess);
+  showSummary();
+}
+
+// ════════════════════════════════════════ SUMMARY
+function showSummary(){
+  show('sm');
+  renderSummary();
+}
+
+function showScoreBadge(pct){ return pct>=100?'sb-ok':pct>0?'sb-pt':'sb-no'; }
+
+function renderSummary(){
+  var s=g.sess;
+  var body=document.getElementById('sm-body');
+  var answered=s.answers.filter(function(a){ return a!==undefined; }).length;
+  var totalPts=s.scores.slice(0,answered).reduce(function(a,b){ return a+(b||0); },0);
+  var pct=answered?Math.round((totalPts/answered)*100):0;
+  var cls=scls(pct);
+
+  // By type
+  var byType={};
+  (s.questions||[]).forEach(function(q,i){
+    if(!q||s.answers[i]===undefined) return;
+    var t=q.type||'mcq'; if(!byType[t]) byType[t]={pts:0,cnt:0};
+    byType[t].pts+=(s.scores[i]||0); byType[t].cnt++;
+  });
+
+  // By topic (auto-tagged per question)
+  var byTopic={};
+  (s.questions||[]).forEach(function(q,i){
+    if(!q||s.answers[i]===undefined) return;
+    var topic=q.topic||q.specialty||'General';
+    if(!byTopic[topic]) byTopic[topic]={pts:0,cnt:0};
+    byTopic[topic].pts+=(s.scores[i]||0); byTopic[topic].cnt++;
+  });
+
+  var qtimes=s.qtimes||[];
+  var validTimes=qtimes.filter(function(t){return t&&t>0&&t<=(s.tsec||90)*4;});
+  var avgSec=validTimes.length?Math.round(validTimes.reduce(function(a,b){return a+b;},0)/validTimes.length):0;
+
+  var html='<div class="smhero">'+
+    '<div class="scbig '+cls+'">'+pct+'%</div>'+
+    '<div class="sclbl">'+totalPts.toFixed(1)+' of '+answered+' points \u00b7 '+answered+' question'+(answered!==1?'s':'')+'</div>'+
+    '<div class="scsub">'+s.course+(s.topics?' \u00b7 '+s.topics.slice(0,50)+(s.topics.length>50?'...':''):'')+' \u00b7 '+s.mode.charAt(0).toUpperCase()+s.mode.slice(1)+'</div>'+
+  '</div>';
+
+  // TOPIC breakdown — always shown, sorted weakest to strongest
+  var topicEntries=Object.entries(byTopic).filter(function(e){ return e[1].cnt>0; });
+  if(topicEntries.length){
+    topicEntries.sort(function(a,b){ return (a[1].pts/a[1].cnt)-(b[1].pts/b[1].cnt); });
+    html+='<div class="smsec"><div class="smstl">Topic Breakdown \u2014 Weakest to Strongest</div>';
+    topicEntries.forEach(function(e){
+      var p=Math.round((e[1].pts/e[1].cnt)*100);
+      html+='<div class="brw"><span class="brwn">'+e[0]+'</span><span class="brwsub">'+e[1].cnt+' q</span>'+
+        '<div class="brwbw"><div class="brwbf" style="width:'+p+'%;background:'+scol(p)+'"></div></div>'+
+        '<span class="brwp" style="color:'+scol(p)+'">'+p+'%</span></div>';
+    });
+    html+='</div>';
+  }
+
+  // By type
+  var typeEntries=Object.entries(byType).filter(function(e){ return e[1].cnt>0; });
+  if(typeEntries.length){
+    typeEntries.sort(function(a,b){ return (a[1].pts/a[1].cnt)-(b[1].pts/b[1].cnt); });
+    html+='<div class="smsec"><div class="smstl">By Question Type</div>';
+    typeEntries.forEach(function(e){
+      var p=Math.round((e[1].pts/e[1].cnt)*100);
+      html+='<div class="brw"><span class="brwn">'+(TLBL[e[0]]||e[0])+'</span>'+
+        '<div class="brwbw"><div class="brwbf" style="width:'+p+'%;background:'+scol(p)+'"></div></div>'+
+        '<span class="brwp" style="color:'+scol(p)+'">'+p+'%</span></div>';
+    });
+    html+='</div>';
+  }
+
+  // Time (exam)
+  if(s.mode==='exam'){
+    html+='<div class="smsec"><div class="smstl">Time</div>'+
+      '<div class="brw"><span class="brwn">Avg per question</span><span class="brwp" style="font-size:14px">'+avgSec+'s</span></div>'+
+      '<div class="brw"><span class="brwn">Allotted</span><span class="brwp" style="font-size:14px">'+s.tsec+'s</span></div></div>';
+  }
+
+  // Flagged
+  var flags=s.flags||[];
+  if(flags.length){
+    html+='<div class="smsec"><div class="smstl">Flagged Questions</div>';
+    flags.forEach(function(idx){
+      var q=s.questions[idx];
+      var stem=(q&&q.stem)||(q&&q.parts&&q.parts[0]&&q.parts[0].stem)||'Question '+(idx+1);
+      var preview=stem.length>80?stem.slice(0,80)+'...':stem;
+      html+='<div class="flaggeditem" data-fidx="'+idx+'"><span style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--tx3);min-width:28px">Q'+(idx+1)+'</span>'+
+        '<span style="flex:1;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">'+preview+'</span>'+
+        '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 18l6-6-6-6"/></svg></div>';
+    });
+    html+='</div>';
+  }
+
+  // Scoring method (collapsible, closed by default)
+  html+='<div class="smsec">'+
+    '<div class="collhdr" id="sc-mhdr"><div class="smstl" style="margin-bottom:0">Scoring Method</div>'+
+      '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></div>'+
+    '<div class="collbody" id="sc-mbody">'+
+      '<div class="scgrid" style="margin-top:8px">'+
+        '<div class="scrow"><span class="sctp">Multiple Choice</span><span class="scds">1 pt correct, 0 incorrect</span></div>'+
+        '<div class="scrow"><span class="sctp">SATA</span><span class="scds">Partial credit: hits / total correct minus miss penalty, floor 0</span></div>'+
+        '<div class="scrow"><span class="sctp">Matrix</span><span class="scds">Averaged per row independently</span></div>'+
+        '<div class="scrow"><span class="sctp">Bow-tie</span><span class="scds">Actions 40%, condition 20%, parameters 40%</span></div>'+
+        '<div class="scrow"><span class="sctp">Fill-in-Blank</span><span class="scds">Averaged across all blanks</span></div>'+
+      '</div></div></div>';
+
+  html+='<div class="smacts">'+
+    '<button class="btn bs" id="sm-rev-btn">Review Questions</button>'+
+    '<button class="btn bp" id="sm-new-btn">New Session</button>'+
+    '<button class="btn bg" id="sm-home-btn">Home</button>'+
+  '</div>';
+
+  body.innerHTML=html;
+
+  document.getElementById('sc-mhdr').addEventListener('click', function(){
+    this.classList.toggle('open');
+    document.getElementById('sc-mbody').classList.toggle('open');
+  });
+  document.getElementById('sm-rev-btn').addEventListener('click', function(){ showReview(0); });
+  document.getElementById('sm-new-btn').addEventListener('click', function(){ showSetup(); });
+  document.getElementById('sm-home-btn').addEventListener('click', function(){ initHome(); });
+  body.querySelectorAll('[data-fidx]').forEach(function(el){
+    el.addEventListener('click', function(){ showReview(parseInt(el.dataset.fidx)); });
+  });
+}
+
+// ════════════════════════════════════════ REVIEW (one-at-a-time)
+function showReview(startIdx){
+  show('rv');
+  g.rvIdx=Math.min(startIdx||0, Math.max((g.sess.questions||[]).filter(function(q){ return q; }).length-1, 0));
+  buildRevNav();
+  renderRevQ(g.rvIdx);
+}
+
+function buildRevNav(){
+  var s=g.sess;
+  buildSideNav(s,g.rvIdx,false,function(i){renderRevQ(i);},'rv-sn-inner');
+  buildTopNav(s,g.rvIdx,false,function(i){renderRevQ(i);},'rv-topnav');
+}
+function buildRevNav_old_DISABLED(){
+  var nav=document.getElementById('rv-nav'); nav.innerHTML='';
+  var s=g.sess;
+  (s.questions||[]).forEach(function(q,idx){
+    if(!q) return;
+    var score=s.scores[idx]!==undefined?s.scores[idx]:null;
+    var pct=score!==null?Math.round(score*100):null;
+    var isFlagged=(s.flags||[]).indexOf(idx)!==-1;
+    var answered=s.answers[idx]!==undefined;
+    var btn=document.createElement('button'); btn.className='rvd'; btn.textContent=idx+1;
+    if(isFlagged) btn.classList.add('dfl');
+    if(answered&&pct!==null){
+      if(pct>=100) btn.classList.add('dok');
+      else if(pct>0) btn.classList.add('dpt');
+      else btn.classList.add('dno');
+    }
+    btn.addEventListener('click', function(){ renderRevQ(idx); });
+    nav.appendChild(btn);
+  });
+}
+
+function renderRevQ(idx){
+  g.rvIdx=idx;
+  var s=g.sess;
+  var allQ=s.questions||[];
+  var validQ=allQ.filter(function(q){ return q; });
+  var q=allQ[idx]; if(!q) return;
+  buildRevNav();
+  var answer=s.answers[idx];
+  var score=s.scores[idx]!==undefined?s.scores[idx]:0;
+  var pct=Math.round(score*100);
+  var isFlagged=(s.flags||[]).indexOf(idx)!==-1;
+  var bc=pct>=100?'sb-ok':pct>0?'sb-pt':'sb-no';
+  var bl=pct>=100?'Correct':pct>0?'Partial':'Incorrect';
+
+  document.querySelectorAll('.rvd').forEach(function(b,i){ b.classList.toggle('cur',i===idx); });
+  document.getElementById('rv-ctr').textContent=(idx+1)+' / '+validQ.length;
+  document.getElementById('rv-prev').disabled=idx===0;
+  document.getElementById('rv-next').disabled=idx>=allQ.length-1||!allQ[idx+1];
+
+  var body=document.getElementById('rv-body');
+  body.innerHTML='';
+
+  var hdr=document.createElement('div'); hdr.className='rvhdr';
+  hdr.innerHTML='<span style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--tx3)">Q'+(idx+1)+'</span>'+
+    (isFlagged?'<svg width="12" height="12" fill="var(--am)" viewBox="0 0 24 24"><path d="M3 3v18M3 4l9 5-9 5"/></svg>':'')+
+    '<span class="sb '+bc+'">'+bl+' &mdash; '+pct+'%</span>'+
+    '<span style="font-size:12px;color:var(--tx3);margin-left:auto">'+(TLBL[q.type]||q.type)+'</span>'+
+    (q.topic?'<span style="font-size:11px;color:var(--tx3);padding:2px 7px;background:var(--sf2);border-radius:4px">'+q.topic+'</span>':'');
+  body.appendChild(hdr);
+
+  // EHR
+  if(q.ehr&&Object.keys(q.ehr).length) renderEHR(q.ehr, body);
+
+  // Stem
+  if(q.type==='case_study'){
+    var cLabel=document.createElement('div');
+    cLabel.style.cssText='font-size:13px;color:var(--am);font-weight:600;margin-bottom:10px';
+    cLabel.textContent='Unfolding Case Study';
+    body.appendChild(cLabel);
+    (q.parts||[]).forEach(function(part,pi){
+      var pa=Array.isArray(answer)?answer[pi]:null;
+      var ps=pa?Math.round(pa.score*100):0;
+      var pHdr=document.createElement('div');
+      pHdr.style.cssText='font-size:11px;font-family:IBM Plex Mono,monospace;color:var(--tx3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em';
+      pHdr.textContent='Part '+(pi+1)+' \u2014 '+ps+'%';
+      body.appendChild(pHdr);
+      if(part.ehr&&Object.keys(part.ehr).length) renderEHR(part.ehr, body);
+      var pStem=document.createElement('div'); pStem.className='qst'; pStem.style.fontSize='15px';
+      pStem.textContent=part.stem; body.appendChild(pStem);
+      if(part.options&&pa){
+        var cs2=new Set(part.correct||[]), ss3=new Set(Array.isArray(pa.answer)?pa.answer:[]);
+        var list2=document.createElement('div'); list2.className='opts'; list2.style.marginBottom='12px';
+        part.options.forEach(function(opt){
+          var isCor=cs2.has(opt.letter), isSel=ss3.has(opt.letter);
+          var cls='opi dis'+(isSel&&isCor?' cor':isSel?' inc':isCor?' coru':'');
+          var w=document.createElement('div'); w.className='opw';
+          var it=document.createElement('div'); it.className=cls; it.style.borderRadius='var(--rs)';
+          it.innerHTML='<span class="opltr">'+opt.letter+'.</span><span class="optext">'+opt.text+'</span>';
+          w.appendChild(it); list2.appendChild(w);
+        });
+        body.appendChild(list2);
+      }
+      if(part.rationale&&part.rationale.overall){
+        var pRat=document.createElement('div');
+        pRat.style.cssText='font-size:13px;color:var(--tx2);margin-bottom:16px;line-height:1.5;padding-bottom:16px;border-bottom:1px solid var(--bd)';
+        pRat.textContent=part.rationale.overall;
+        body.appendChild(pRat);
+      }
+    });
+  } else {
+    var stem=document.createElement('div'); stem.className='qst'; stem.style.fontSize='15px';
+    stem.textContent=q.stem||(q.stem_parts?q.stem_parts.join('…'):'');
+    body.appendChild(stem);
+    // MCQ/SATA options
+    if((q.type==='mcq'||q.type==='sata')&&q.options){
+      var cs3=new Set(q.correct||[]), ss4=new Set(Array.isArray(answer)?answer:[]);
+      var list3=document.createElement('div'); list3.className='opts';
+      q.options.forEach(function(opt){
+        var isCor=cs3.has(opt.letter), isSel=ss4.has(opt.letter);
+        var cls='opi dis'+(isSel&&isCor?' cor':isSel?' inc':isCor?' coru':'');
+        var w=document.createElement('div'); w.className='opw';
+        var it=document.createElement('div'); it.className=cls; it.style.borderRadius='var(--rs)';
+        it.innerHTML='<span class="opltr">'+opt.letter+'.</span><span class="optext">'+opt.text+'</span>';
+        w.appendChild(it); list3.appendChild(w);
+      });
+      body.appendChild(list3);
+    }
+    // Rationale
+    if(q.rationale){
+      var rat=document.createElement('div'); rat.className='rat'; rat.style.marginTop='12px';
+      var html2='<div class="rathdr"><span class="rattl">Rationale</span></div>';
+      if(q.rationale.overall) html2+='<div class="ratov">'+q.rationale.overall+'</div>';
+      if((q.type==='mcq'||q.type==='sata')&&q.options){
+        var cS2=new Set(q.correct||[]), sS2=new Set(Array.isArray(answer)?answer:[]);
+        q.options.forEach(function(opt){
+          var r=q.rationale[opt.letter]; if(!r) return;
+          var isCor=cS2.has(opt.letter), isSel=sS2.has(opt.letter);
+          html2+='<div class="ro '+(isCor?'rc':isSel?'ri':'rn')+'"><span class="rol">'+opt.letter+'.</span><span class="rot">'+r+'</span></div>';
+        });
+      }
+      if(q.type==='bowtie'&&q.rationale){ ['actions','condition','parameters'].forEach(function(k){ if(q.rationale[k]) html2+='<div class="ro rn"><span class="rol">'+k.charAt(0).toUpperCase()+'.</span><span class="rot">'+q.rationale[k]+'</span></div>'; }); }
+      if(q.type==='cloze'&&q.blanks){ q.blanks.forEach(function(b){ if(q.rationale&&q.rationale[b.id]) html2+='<div class="ro rn"><span class="rol">'+b.id+'.</span><span class="rot">'+q.rationale[b.id]+'</span></div>'; }); }
+      // Rating in review (for exam mode or re-rating)
+      var existR=(s.ratings||{})[idx];
+      html2+='<div class="qrat"><span class="qratlbl">Rate:</span>'+
+        [1,2,3].map(function(n){ return '<button class="qstar'+(existR>=n?' on':'')+'" data-rv="'+n+'">\u2605</button>'; }).join('')+
+        '<span id="rv-sv-'+idx+'" style="font-size:11px;color:var(--tx3);margin-left:4px">'+(existR?'('+existR+'/3)':'')+'</span></div>';
+      rat.innerHTML=html2;
+      body.appendChild(rat);
+      rat.querySelectorAll('[data-rv]').forEach(function(btn){
+        btn.addEventListener('click', async function(){
+          var star=parseInt(btn.dataset.rv);
+          if(!s.ratings) s.ratings={};
+          s.ratings[idx]=star;
+          rat.querySelectorAll('[data-rv]').forEach(function(b,i){ b.classList.toggle('on',i<star); });
+          var sv=document.getElementById('rv-sv-'+idx); if(sv) sv.textContent='('+star+'/3)';
+          await ss(s.id, s);
+          buildRevNav(); // refresh dots
+        });
+      });
+    }
+  }
+}
+
+document.getElementById('rv-prev').addEventListener('click', function(){ if(g.rvIdx>0) renderRevQ(g.rvIdx-1); });
+document.getElementById('rv-next').addEventListener('click', function(){ var s=g.sess; var next=g.rvIdx+1; if(next<(s.questions||[]).length&&s.questions[next]) renderRevQ(next); });
+document.getElementById('rv-sum-btn').addEventListener('click', function(){ showSummary(); });
+
+// ════════════════════════════════════════ HIGHLIGHT
+document.getElementById('btn-hl').addEventListener('click', function(){
+  g.hlMode=!g.hlMode;
+  document.getElementById('btn-hl').classList.toggle('ion', g.hlMode);
+});
+document.addEventListener('mouseup', function(e){
+  if(!g.hlMode) return;
+  var allowed=e.target.closest('.qst,.ehrct');
+  if(!allowed) return;
+  if(e.target.classList&&e.target.classList.contains('hl')){
+    try{var p=e.target.parentNode;while(e.target.firstChild)p.insertBefore(e.target.firstChild,e.target);p.removeChild(e.target);p.normalize();}catch(er){}
+    return;
+  }
+  var sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.toString().trim()) return;
+  try{
+    var range=sel.getRangeAt(0);
+    if(!allowed.contains(range.commonAncestorContainer)){sel.removeAllRanges();return;}
+    var mark=document.createElement('mark');mark.className='hl';
+    mark.addEventListener('click',function(){try{var p=this.parentNode;while(this.firstChild)p.insertBefore(this.firstChild,this);p.removeChild(this);p.normalize();}catch(er){}});
+    range.surroundContents(mark);sel.removeAllRanges();
+  }catch(er){try{window.getSelection().removeAllRanges();}catch(er2){}}
+});;
+
+// ════════════════════════════════════════ CALCULATOR
+var cV='0', cPrev=null, cOp=null, cReset=false;
+document.getElementById('btn-calc').addEventListener('click', function(){
+  var p=document.getElementById('calc-panel');
+  p.classList.toggle('vis');
+  document.getElementById('btn-calc').classList.toggle('ion', p.classList.contains('vis'));
+});
+document.getElementById('calc-x').addEventListener('click', function(){
+  document.getElementById('calc-panel').classList.remove('vis');
+  document.getElementById('btn-calc').classList.remove('ion');
+});
+document.querySelectorAll('.ck').forEach(function(btn){ btn.addEventListener('click', function(){ doCalc(btn.dataset.k); }); });
+function doCalc(k){
+  var disp=document.getElementById('calc-disp'), prev=document.getElementById('calc-prev');
+  if(k==='C'){cV='0';cPrev=null;cOp=null;cReset=false;prev.textContent='';}
+  else if(k==='+/-'){cV=String(parseFloat(cV)*-1);}
+  else if(k==='%'){cV=String(parseFloat(cV)/100);}
+  else if(k==='+'||k==='-'||k==='*'||k==='/'){cPrev=parseFloat(cV);cOp=k;cReset=true;prev.textContent=cPrev+' '+(k==='*'?'\xd7':k==='/'?'\xf7':k);}
+  else if(k==='='){
+    if(cOp&&cPrev!==null){
+      var cur=parseFloat(cV),res;
+      if(cOp==='+')res=cPrev+cur; else if(cOp==='-')res=cPrev-cur; else if(cOp==='*')res=cPrev*cur; else res=cur!==0?cPrev/cur:'Err';
+      cV=typeof res==='number'?String(Math.round(res*1e10)/1e10):'Err';
+      cOp=null;cPrev=null;prev.textContent='';
+    }
+  } else if(k==='.'){
+    if(cReset){cV='0.';cReset=false;} else if(cV.indexOf('.')===-1) cV+='.';
+  } else {
+    if(cReset||cV==='0'){cV=k;cReset=false;} else if(cV.length<14) cV+=k;
+  }
+  disp.textContent=cV;
+}
+// Drag calc
+var drag={on:false,sx:0,sy:0,ox:0,oy:0};
+var cPanel=document.getElementById('calc-panel');
+var cHdr=document.getElementById('calc-hdr');
+function initCalcPos(){ if(!cPanel.style.left){ var r=cPanel.getBoundingClientRect(); cPanel.style.left=r.left+'px'; cPanel.style.top=r.top+'px'; cPanel.style.right='auto'; cPanel.style.bottom='auto'; } }
+cHdr.addEventListener('mousedown', function(e){ initCalcPos(); drag={on:true,sx:e.clientX,sy:e.clientY,ox:parseInt(cPanel.style.left)||0,oy:parseInt(cPanel.style.top)||0}; e.preventDefault(); });
+cHdr.addEventListener('touchstart', function(e){ initCalcPos(); var t=e.touches[0]; drag={on:true,sx:t.clientX,sy:t.clientY,ox:parseInt(cPanel.style.left)||0,oy:parseInt(cPanel.style.top)||0}; },{passive:true});
+document.addEventListener('mousemove', function(e){ if(!drag.on) return; cPanel.style.left=(drag.ox+e.clientX-drag.sx)+'px'; cPanel.style.top=(drag.oy+e.clientY-drag.sy)+'px'; });
+document.addEventListener('touchmove', function(e){ if(!drag.on) return; var t=e.touches[0]; cPanel.style.left=(drag.ox+t.clientX-drag.sx)+'px'; cPanel.style.top=(drag.oy+t.clientY-drag.sy)+'px'; },{passive:true});
+document.addEventListener('mouseup', function(){ drag.on=false; });
+document.addEventListener('touchend', function(){ drag.on=false; });
+
+// ════════════════════════════════════════ BOOT
+async function boot(){
+  await initHome();
+}
+boot();
+</script>
+</body>
+</html>
